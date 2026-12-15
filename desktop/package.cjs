@@ -15,6 +15,7 @@ fs.renameSync(
 fs.mkdirSync(target, { recursive: true });
 for (const name of [
   "main.cjs",
+  "native.cjs",
   "arena.cjs",
   "preload.cjs",
   "store.cjs",

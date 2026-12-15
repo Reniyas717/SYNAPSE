@@ -27,7 +27,9 @@ const action = (name, fn) =>
       throw Error("Untrusted frame");
     return fn(...args);
   });
+const native=require('./native.cjs').manager(data=>send('Native',data))
 function reset() {
+ native.reset()
   terminal.stop();
   for (const job of jobs.values()) job.abort();
   jobs.clear();
@@ -52,6 +54,11 @@ function attach(root) {
   };
 }
 function bind() {
+ action("cliList",native.available)
+ action("cliStart",(...args)=>native.start(here().root,...args))
+ action("cliStop",native.stop)
+ action("cliWrite",native.write)
+ action("cliResize",native.resize)
   const providers = require("./providers.cjs")(db, safeStorage);
   action("recent", () => db.get("recent", []));
   action("open", async (recent) => {
