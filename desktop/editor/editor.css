@@ -1,38 +1,242 @@
-.se-root{display:flex;flex-direction:column;height:100%;min-width:0;min-height:0;background:var(--bg);color:var(--text);overflow:hidden}
-.se-row,.se-tabs,.se-tabs>div,.se-meta,.se-error,.se-dialog footer{display:flex;align-items:center}
-.se-row{min-height:39px;gap:3px;padding:0 6px 0 0;color:var(--muted);background:var(--panel);font-size:12px;border-bottom:1px solid var(--line)}
-.se-tabs{flex:1;align-self:stretch;overflow:auto;scrollbar-width:none}
-.se-tabs>div{height:100%;padding-right:3px;gap:1px;border-right:1px solid var(--line)}
-.se-tabs>div[data-active=true]{background:var(--bg);box-shadow:inset 0 2px var(--accent);color:var(--text)}
-.se-row button,.se-empty button,.se-error button,.se-dialog button{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:none;color:inherit;border:0;border-radius:4px;padding:6px;cursor:pointer;font:inherit;white-space:nowrap}
-.se-tabs button:first-child{height:100%;padding-left:12px;max-width:176px}
-.se-tabs span,.se-spacer{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.se-spacer{flex:1}
-.se-tabs i{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
-.se-row button svg,.se-empty button svg,.se-error button svg{width:15px;height:15px;flex:none}
-.se-tabs>div>button:last-child svg{width:12px;height:12px}
-.se-row button:disabled{opacity:.42;cursor:default}
-.se-row button[aria-pressed=true]{color:var(--accent)}
-.se-row button:not(:disabled):hover,.se-empty button:hover,.se-dialog button:hover{background:var(--raised);color:var(--text)}
-.se-row .se-primary,.se-dialog .se-primary{background:#ffb345;color:#151510;font-weight:600;padding-inline:10px}
-.se-review,.se-shell header{padding-left:12px;gap:7px}
-.se-error{font-size:12px;padding:7px 12px;justify-content:space-between;color:var(--text);border-left:3px solid var(--accent);background:var(--raised);overflow-wrap:anywhere}
-.se-canvas,.se-empty{min-height:0;min-width:0;flex:1;overflow:hidden}
-.se-meta{padding:4px 12px;gap:16px;font:11px var(--mono);color:var(--muted);border-top:1px solid var(--line)}
-.se-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:13px;padding:10px}
-.se-empty h2{color:var(--text);font-size:18px;font-weight:530;letter-spacing:-.4px;margin:14px 0 2px}
-.se-empty p{margin:4px 0 20px}
-.se-empty button{width:215px;padding:9px 10px;color:var(--text)}
-.se-empty kbd{margin-left:auto;font:11px var(--mono);color:var(--muted)}
-.se-dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:20px;width:min(360px,90vw);margin:auto;font-size:13px}
-.se-dialog::backdrop{background:#0008}
-.se-dialog h3{margin:0 0 16px}
-.se-dialog input{display:block;width:100%;font:13px var(--mono);margin:8px 0 16px;padding:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:5px}
-.se-dialog footer{gap:12px;justify-content:flex-end}
-.se-shell:not([hidden]){display:flex;flex-direction:column;border-top:1px solid var(--line);height:32%;min-height:min(160px,40%)}
-.se-shell .se-row{min-height:33px}
-.se-term{flex:1;min-height:0;overflow:hidden;padding:8px 4px 4px 12px}
-.se-term .xterm{height:100%}
-.se-shell{position:relative}
-.se-divider{position:absolute;z-index:3;top:-3px;left:0;right:0;height:6px;cursor:ns-resize;touch-action:none}
-.se-divider:is(:hover,:focus-visible)::after{content:'';display:block;margin-top:2px;height:2px;background:var(--accent)}
+.se-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+}
+.se-row,
+.se-tabs,
+.se-tabs > div,
+.se-meta,
+.se-error,
+.se-dialog footer {
+  display: flex;
+  align-items: center;
+}
+.se-row {
+  min-height: 39px;
+  gap: 3px;
+  padding: 0 6px 0 0;
+  color: var(--muted);
+  background: var(--panel);
+  font-size: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.se-tabs {
+  flex: 1;
+  align-self: stretch;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.se-tabs > div {
+  height: 100%;
+  padding-right: 3px;
+  gap: 1px;
+  border-right: 1px solid var(--line);
+}
+.se-tabs > div[data-active="true"] {
+  background: var(--bg);
+  box-shadow: inset 0 2px var(--accent);
+  color: var(--text);
+}
+.se-row button,
+.se-empty button,
+.se-error button,
+.se-dialog button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: none;
+  color: inherit;
+  border: 0;
+  border-radius: 4px;
+  padding: 6px;
+  cursor: pointer;
+  font: inherit;
+  white-space: nowrap;
+}
+.se-tabs button:first-child {
+  height: 100%;
+  padding-left: 12px;
+  max-width: 176px;
+}
+.se-tabs span,
+.se-spacer {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.se-spacer {
+  flex: 1;
+}
+.se-tabs i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+}
+.se-row button svg,
+.se-empty button svg,
+.se-error button svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.se-tabs > div > button:last-child svg {
+  width: 12px;
+  height: 12px;
+}
+.se-row button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.se-row button[aria-pressed="true"] {
+  color: var(--accent);
+}
+.se-row button:not(:disabled):hover,
+.se-empty button:hover,
+.se-dialog button:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+.se-row .se-primary,
+.se-dialog .se-primary {
+  background: #ffb345;
+  color: #151510;
+  font-weight: 600;
+  padding-inline: 10px;
+}
+.se-review,
+.se-shell header {
+  padding-left: 12px;
+  gap: 7px;
+}
+.se-error {
+  font-size: 12px;
+  padding: 7px 12px;
+  justify-content: space-between;
+  color: var(--text);
+  border-left: 3px solid var(--accent);
+  background: var(--raised);
+  overflow-wrap: anywhere;
+}
+.se-canvas,
+.se-empty {
+  min-height: 0;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.se-meta {
+  padding: 4px 12px;
+  gap: 16px;
+  font: 11px var(--mono);
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+.se-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 10px;
+}
+.se-empty h2 {
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 530;
+  letter-spacing: -0.4px;
+  margin: 14px 0 2px;
+}
+.se-empty p {
+  margin: 4px 0 20px;
+}
+.se-empty button {
+  width: 215px;
+  padding: 9px 10px;
+  color: var(--text);
+}
+.se-empty kbd {
+  margin-left: auto;
+  font: 11px var(--mono);
+  color: var(--muted);
+}
+.se-dialog {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px;
+  width: min(360px, 90vw);
+  margin: auto;
+  font-size: 13px;
+}
+.se-dialog::backdrop {
+  background: #0008;
+}
+.se-dialog h3 {
+  margin: 0 0 16px;
+}
+.se-dialog input {
+  display: block;
+  width: 100%;
+  font: 13px var(--mono);
+  margin: 8px 0 16px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 5px;
+}
+.se-dialog footer {
+  gap: 12px;
+  justify-content: flex-end;
+}
+.se-shell:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+  height: 32%;
+  min-height: min(160px, 40%);
+}
+.se-shell .se-row {
+  min-height: 33px;
+}
+.se-term {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 8px 4px 4px 12px;
+}
+.se-term .xterm {
+  height: 100%;
+}
+.se-shell {
+  position: relative;
+}
+.se-divider {
+  position: absolute;
+  z-index: 3;
+  top: -3px;
+  left: 0;
+  right: 0;
+  height: 6px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.se-divider:is(:hover, :focus-visible)::after {
+  content: "";
+  display: block;
+  margin-top: 2px;
+  height: 2px;
+  background: var(--accent);
+}
