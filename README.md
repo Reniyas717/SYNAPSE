@@ -1,50 +1,67 @@
-# Synapse
+For my friend Kupo Lopes.
 
-[![Verify](https://github.com/Reniyas717/SYNAPSE/actions/workflows/verify.yml/badge.svg)](https://github.com/Reniyas717/SYNAPSE/actions/workflows/verify.yml)
+# SYNAPSE
 
-A programming lab for a simple question. After the tests pass, can you explain your solution and solve a related problem without help?
+SYNAPSE is a desktop coding environment and a web practice lab for students.
 
-## Desktop IDE
+**Once the tests pass, can you explain the fix and solve a similar problem on your own?**
 
-Run **npm ci** and **npm run studio** with Node 22.12 or newer. Open a trusted local project, attach source files to a thread and inspect proposed changes in Monaco. Open **Choose model** to browse ChatGPT / Codex, Claude Code and Google / Antigravity accounts together. Sign in, star models and switch per thread or compare two in Agent Arena. See [Studio setup](docs/studio.md). Groq, Ollama and offline checks remain available. The native terminal, Git panel and SQLite history stay on the desktop.
+In **Studio**, open a local project, attach a file to an agent thread and review proposed changes side by side. In the **web lab**, solve short challenges, answer viva questions and replay your attempts.
 
-[Desktop setup, controls and model configuration](docs/studio.md) ? [Architecture](docs/architecture.md)
+![Studio showing a proposed edit to search.js with the original code on the left, the revision on the right and the Builder conversation beside it](docs/screens/studio-review.png)
 
-## Try the web lab
+*Studio reviewing a whitespace change in a sample project. This example uses the built-in offline checks.*
 
-Use Node 22. Run these commands and open [localhost:3000](http://localhost:3000).
+## Try the web lab without an account
+
+Use Node.js 22.12 or newer and npm. From the repository root, run these commands.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Choose **Explore demo** for local practice with sample history. Start with Binary search, run the tests and open Viva. Finish the session, inspect Replay and try a solo check from Roadmap. Demo prompts are ungraded. [Installation and cloud setup](docs/setup.md) covers Supabase, Groq, Vercel and Docker.
+Open [localhost:3000](http://localhost:3000), choose **Explore demo** and start **Binary search**. Run the tests, then open **Viva** and explain why your search interval gets smaller on every step. Finish the session and open **Replay** to see how your solution changed.
 
-## What students can do
+The demo uses sample history and ungraded questions. [Web setup](docs/setup.md) covers signed-in features, cloud services and which languages use a remote compiler.
 
-- Choose independent, adaptive or unrestricted help. Practise search, pair sums, peak counting and a deliberately defective first-match implementation.
-- Work with six language starters, a multi-file editor, public GitHub file import and a browser shell for React, Vue and Express projects.
-- Review study points, streaks, topic performance and changes to code. Schedule recall on days 1, 3 and 7.
-- Sign in for Groq feedback, three-question voice-assisted vivas, personal plans, simulated peer responses and private two-player races.
-- Compare personal outcomes across modes. Export CSV or print to PDF. Scores and peer simulations are formative and can be wrong.
+## Run Studio on Windows
 
-## Project materials
+Install Git and the Node.js version above. Run `npm ci` once if you skipped the web setup. The first install downloads Electron.
 
-[Editable report](docs/Synapse-Report.docx) · [Presentation](docs/Synapse.pptx) · [Research protocol](docs/Research-Protocol.docx) · [Requirements](docs/requirements.md) · [Architecture, UML and ER diagrams](docs/architecture.md) · [API](docs/api.md)
+```sh
+npm run studio
+```
 
-The workflow comes from Chris Lopes’s seminar report *AI-Powered Programming: Achieving Efficiency Without Compromising Learning*. The study is proposed. No sample record represents a research participant.
+Choose **Open project**, select [examples/grading](examples/grading) and open `grade.cjs`. In Studio's terminal, run the tests from that folder.
 
-## Development
+```sh
+node --test grade.test.cjs
+```
 
-Next.js, TypeScript, Monaco, WebContainers, Supabase and Groq. See [contributing](CONTRIBUTING.md) and [release notes](CHANGELOG.md).
+A mark of 40 should pass. The tests for 39 and 41 pass, but the test for 40 fails on purpose. Predict why before editing the comparison. Save your change and run the tests again. All three should pass.
 
-## Inside the lab
+### Skills to practise
 
-![Synapse landing screen](docs/screens/home.png)
+| Mode | Skill | Try it on the grading bug |
+| --- | --- | --- |
+| Ghost | Independent debugging | Open **Study history → Start Ghost mode**. Fix the bug without agent hints and explain your choice. |
+| Learn | Reasoning about conditions | Predict the result at exactly 40. Ask for a hint, then trace the expression yourself. |
+| Research | Test design | Decide what should happen just below, at and above the cutoff. Compare your predictions with the test results. |
+| Build | Code review | Attach the original file to a Builder thread. Review the proposed diff and check whether it changes any other behaviour. |
 
-![Binary search in the editor](docs/screens/editor.png)
+Start with Ghost for a blind attempt. The [exercise guide](examples/grading/README.md) explains how to repeat the exercise in each mode.
 
-![Demo study history](docs/screens/progress.png)
+## Work with agents
 
-[Mobile practice view](docs/screens/phone.png)
+Choose a role beside the paperclip. **Architect** plans a change, **Builder** proposes edits and **Reviewer** looks for missed cases. Use **Examiner** to practise defending your implementation. Each thread can use a different model.
+
+Open **Choose model** and expand a provider to see its models and account options. Studio can reuse existing Codex, Claude Code and Antigravity sign-ins. Model access depends on your account. Offline tools run local pattern checks. See [Studio setup](docs/studio.md) for provider configuration, Agent Arena and study history.
+
+**Only open trusted projects.** Cloud agents receive the conversation and attached code. Keep secrets out of both. Studio stores conversations and checkpoints locally in unencrypted SQLite. Native CLI sessions can edit files directly under your OS account and keep running when you enter Ghost mode. Stop them before solo practice.
+
+## Project and research
+
+This project grew out of Chris Lopes's seminar report *AI-Powered Programming: Achieving Efficiency Without Compromising Learning*. The [research protocol](docs/Research-Protocol.docx) describes a proposed study. Demo sessions are examples and provide no evidence of learning outcomes.
+
+[Project report](docs/Synapse-Report.docx) · [Slides](docs/Synapse.pptx) · [Architecture and diagrams](docs/architecture.md) · [Requirements](docs/requirements.md) · [API](docs/api.md) · [Contributing](CONTRIBUTING.md) · [Release notes](CHANGELOG.md)
