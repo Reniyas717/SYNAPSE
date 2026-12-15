@@ -13,6 +13,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: npm run studio:test
+      - run: npm run studio:build
       - run: npm run build
       - name: Exercise the built lab in Chrome
         run: |
@@ -25,4 +27,5 @@ jobs:
         with:
           name: lab-screens
           path: docs/*.png
+
 
