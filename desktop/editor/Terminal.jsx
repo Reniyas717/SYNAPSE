@@ -6,6 +6,8 @@ import '@xterm/xterm/css/xterm.css'
 
 export default function Terminal({visible,hide}){
  const node=useRef(null),shell=useRef(null)
+ const [height,setHeight]=useState(32)
+ const resizeTo=n=>setHeight(Math.max(20,Math.min(75,Math.round(n))))
  const [error,setError]=useState(''),[generation,reboot]=useState(0)
  useEffect(()=>{
   const term=new XTerm({
@@ -50,7 +52,24 @@ export default function Terminal({visible,hide}){
   }
  },[generation])
  useEffect(()=>{if(visible)shell.current?.focus()},[visible])
- return <section className="se-shell" hidden={!visible}>
+ return <section className="se-shell" hidden={!visible} style={{height:height+'%'}}>
+  <div role="separator" aria-label="Terminal height" tabIndex={0}
+   aria-valuemin={20} aria-valuemax={75} aria-valuenow={height}
+   className="se-divider"
+   onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)}
+   onPointerMove={e=>{
+    if(!e.currentTarget.hasPointerCapture(e.pointerId))return
+    const box=e.currentTarget.closest('.se-root').getBoundingClientRect()
+    resizeTo((box.bottom-e.clientY)*100/box.height)
+   }}
+   onKeyDown={e=>{
+    if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+     e.preventDefault()
+     resizeTo(height+(e.key==='ArrowUp'?5:-5))
+    }
+   }}
+   onDoubleClick={()=>setHeight(32)}
+  />
   <header className="se-row"><SquareTerminal size={15}/> Terminal
    <span className="se-spacer"/>
    <button onClick={()=>shell.current?.clear()} title="Clear scrollback" aria-label="Clear scrollback"><Eraser/></button>

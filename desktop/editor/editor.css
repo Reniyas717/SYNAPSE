@@ -33,3 +33,6 @@
 .se-shell .se-row{min-height:33px}
 .se-term{flex:1;min-height:0;overflow:hidden;padding:8px 4px 4px 12px}
 .se-term .xterm{height:100%}
+.se-shell{position:relative}
+.se-divider{position:absolute;z-index:3;top:-3px;left:0;right:0;height:6px;cursor:ns-resize;touch-action:none}
+.se-divider:is(:hover,:focus-visible)::after{content:'';display:block;margin-top:2px;height:2px;background:var(--accent)}
