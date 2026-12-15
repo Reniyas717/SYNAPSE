@@ -75,6 +75,27 @@ module.exports = async ({ win, app, dialog }) => {
   await pause(350);
   console.log("editor light", await js(bg));
   await shot("dock-light");
+  await click(".roleTrigger");
+  await wait('!!document.querySelector(".roleMenu:popover-open")');
+  assert.equal(
+    await js('document.querySelectorAll(".roleMenu button").length'),
+    8,
+  );
+  await shot("role-menu");
+  await wait('document.activeElement.dataset.role==="builder"');
+  await js(
+    'document.activeElement.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowDown",bubbles:true}))',
+  );
+  await wait('document.activeElement.dataset.role==="architect"');
+  await js("document.activeElement.click()");
+
+  await wait(
+    'document.querySelector(".roleTrigger").textContent==="Architect"',
+  );
+  await click(".roleTrigger");
+  await click('[data-role="builder"]');
+  await wait('document.querySelector(".roleTrigger").textContent==="Builder"');
+  console.log("PASS role picker and role switching");
   assert.ok(
     await js(
       'Array.from(document.querySelectorAll(".fileGlyph")).every(img=>img.naturalWidth>0)',
@@ -145,7 +166,11 @@ module.exports = async ({ win, app, dialog }) => {
     'document.querySelector(".patchPreview .added")?.parentElement.textContent.includes("active = true")',
   );
   await shot("history");
-  assert.ok(await js('document.querySelector(".patchPreview").scrollWidth<=document.querySelector(".patchPreview").clientWidth'));
+  assert.ok(
+    await js(
+      'document.querySelector(".patchPreview").scrollWidth<=document.querySelector(".patchPreview").clientWidth',
+    ),
+  );
 
   await js(
     `const search=document.querySelector(".graphSearch input");Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(search,"document");search.dispatchEvent(new Event("input",{bubbles:true}));true`,
@@ -316,7 +341,36 @@ module.exports = async ({ win, app, dialog }) => {
   await click('[title="Close models"]');
   await click(".modelButton");
   await wait(
-    'document.querySelectorAll(".modelGroup small").length>=6 && !document.querySelector(".modelSheet").textContent.includes("Checking")',
+    'document.querySelectorAll(".providerToggle").length===6 && !document.querySelector(".modelSheet").textContent.includes("Checking")',
+  );
+  assert.equal(await js('document.querySelectorAll(".modelLine").length'), 0);
+  await shot("providers");
+  const searchModels = (term) =>
+    js(
+      `(()=>{const input=document.querySelector(".modelSearch input");Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(input,${JSON.stringify(term)});input.dispatchEvent(new Event("input",{bubbles:true}));return true})()`,
+    );
+  await searchModels("offline");
+  await wait(
+    'document.querySelectorAll(".modelLine").length===1 && !!document.querySelector("[data-model-provider=local]")',
+  );
+  await searchModels("");
+  await wait(
+    'document.querySelectorAll(".providerToggle").length===6 && !document.querySelector(".modelLine")',
+  );
+  await click('[data-provider="gemini"]');
+  await wait('!!document.querySelector("[data-model-provider=gemini]")');
+  await click('[data-provider="codex"]:enabled');
+  await wait('!!document.querySelector("[data-model-provider=codex]")');
+  assert.equal(
+    await js(
+      'document.querySelectorAll(".providerToggle[aria-expanded=true]").length',
+    ),
+    1,
+  );
+  assert.ok(
+    await js(
+      'Array.from(document.querySelectorAll("[data-model-provider]")).every(b=>b.dataset.modelProvider==="codex")',
+    ),
   );
   if (await js('!!document.querySelector(".usageBlock")')) {
     await wait(
@@ -360,12 +414,13 @@ module.exports = async ({ win, app, dialog }) => {
         ).includes(require("./engine/profiles.cjs").profileNames()[profile]),
       );
     await click(".modelButton");
+    await click('[data-provider="codex"]:enabled');
     await wait(
       `document.querySelector('${selector}')?.getAttribute("aria-pressed")==="true"`,
     );
   }
   const providers = await js(
-    'Array.from(document.querySelectorAll("[data-model-provider]"),b=>b.dataset.modelProvider)',
+    'Array.from(document.querySelectorAll("[data-provider]"),b=>b.dataset.provider)',
   );
   for (const id of ["codex", "gemini", "claude", "groq", "ollama", "local"])
     assert.ok(providers.includes(id), id);
@@ -373,9 +428,11 @@ module.exports = async ({ win, app, dialog }) => {
   await click('[title="Favorites only"]');
   await wait('document.querySelectorAll(".modelLine").length===1');
   await click('[title="Favorites only"]');
+  await click('[data-provider="local"]:enabled');
   await click('[data-model-provider="local"]');
   await click('[title="New thread"]');
   await click(".modelButton");
+  await click('[data-provider="local"]:enabled');
   await click('[data-model-provider="local"]');
   console.log("PASS grouped provider choices, favorites and switching");
   await click(".agentSwitcher button:last-child");

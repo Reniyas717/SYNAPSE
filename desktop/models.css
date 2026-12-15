@@ -207,3 +207,92 @@
 .usageWindow progress::-webkit-progress-value {
   background: var(--accent);
 }
+.modelSheet.folded {
+  height: min(460px, 88vh);
+  min-height: min(360px, 80vh);
+}
+.modelSheet .providerToggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  min-height: 49px;
+  padding: 9px 19px;
+  border-radius: 0;
+  text-align: left;
+}
+.providerSection {
+  border-top: 1px solid var(--line);
+}
+.providerSection:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.modelSheet .providerToggle strong {
+  font-size: 13px;
+  font-weight: 560;
+}
+.providerToggle > svg:first-child {
+  transform: rotate(-90deg);
+  color: var(--muted);
+  width: 15px;
+}
+.providerToggle[aria-expanded="true"] > svg:first-child {
+  transform: none;
+  color: var(--accent);
+}
+.providerToggle[aria-expanded="true"] {
+  background: var(--panel);
+}
+.providerToggle:focus-visible {
+  outline-offset: -2px;
+}
+.providerToggle span,
+.providerToggle small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.providerToggle small {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.providerToggle small:before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.providerToggle .ready:before {
+  background: #289963;
+}
+.providerToggle .currentProvider {
+  color: var(--accent);
+  width: 14px;
+}
+.providerSection .modelGroup {
+  position: static;
+  min-height: 32px;
+  padding-left: 40px;
+  border-top: none;
+}
+.providerSection .modelRoute {
+  padding-bottom: 8px;
+}
+.providerSection .modelRoute .modelLine {
+  margin-left: 30px;
+}
+.modelList .usageBlock summary {
+  padding: 3px 0;
+}
+.modelLine button:first-child {
+  overflow-wrap: anywhere;
+}
+.modelSheet .modelList {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.modelSheet .modelList:hover {
+  scrollbar-color: color-mix(in srgb, var(--muted) 38%, transparent) transparent;
+}

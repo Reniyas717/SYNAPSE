@@ -45,6 +45,8 @@ export function Picker({ value, choose, config, close, settings }) {
     [q, query] = useState(""),
     [login, sign] = useState(null),
     [filter, show] = useState(false);
+  const [expanded, expand] = useState(null);
+  const searching = !!q.trim() || filter;
   const [stars, star] = useState(() =>
     JSON.parse(localStorage.starModels || "[]"),
   );
@@ -82,7 +84,9 @@ export function Picker({ value, choose, config, close, settings }) {
     }
     if (login || e.target.tagName === "SELECT") return;
     const buttons = [
-      ...ref.current.querySelectorAll(".modelLine>button:first-child"),
+      ...ref.current.querySelectorAll(
+        ".providerToggle:not(:disabled),.modelLine>button:first-child:not(:disabled)",
+      ),
     ];
     if (!buttons.length) return;
     if (e.key === "Enter" && e.target.tagName === "INPUT") {
@@ -108,7 +112,13 @@ export function Picker({ value, choose, config, close, settings }) {
         if (!login) close();
       }}
     >
-      <section ref={ref} className="modelSheet" onKeyDown={keydown}>
+      <section
+        ref={ref}
+        className={
+          "modelSheet" + (!login && !expanded && !searching ? " folded" : "")
+        }
+        onKeyDown={keydown}
+      >
         {login ? (
           <>
             <div className="modelHeader">
@@ -140,7 +150,8 @@ export function Picker({ value, choose, config, close, settings }) {
               <Search size={17} />
               <input
                 autoFocus
-                placeholder="Search all models and accounts"
+                placeholder="Search providers and models"
+                aria-label="Search providers and models"
                 value={q}
                 onChange={(e) => query(e.target.value)}
               />
@@ -152,179 +163,78 @@ export function Picker({ value, choose, config, close, settings }) {
                 <Star />
               </button>
             </div>
-            <div className="modelList">
+            <div
+              className="modelList"
+              key={searching ? "results" : "providers"}
+            >
               {order.map((id) => {
-                if (!groups[id]?.length)
+                const rows = groups[id];
+                const visible = searching || expanded === id;
+                const count = rows?.reduce(
+                  (sum, row) => sum + row.models.length,
+                  0,
+                );
+                const connected = rows?.some(
+                  (row) => row.status === "Connected",
+                );
+                const status =
+                  id === "local"
+                    ? "Ready"
+                    : connected
+                      ? "Connected"
+                      : rows?.[0]?.status;
+                if (!searching) {
                   return (
-                    <div key={id} className="modelGroup">
-                      {names[id]}
-                      <small>{groups[id] ? "Unavailable" : "Checking…"}</small>
-                    </div>
-                  );
-                return groups[id].map((group) => {
-                  const account = group.via === "account",
-                    ready = group.status === "Connected" || id === "local";
-                  const title = account
-                    ? names[id]
-                    : catalog[id].name + (catalog[id].env ? " API" : "");
-                  const models = group.models
-                    .map((model) => {
-                      const routes = group.routes?.[model] || [];
-                      const preferred = picked[model] ?? value.profile ?? "";
-                      return {
-                        model,
-                        provider: id,
-                        via: group.via,
-                        profile: routes.includes(preferred)
-                          ? preferred
-                          : routes[0] || "",
-                      };
-                    })
-                    .filter(
-                      (o) =>
-                        (!filter || stars.includes(identity(o))) &&
-                        [title, o.model, pretty(o.model)]
-                          .join(" ")
-                          .toLowerCase()
-                          .includes(q.toLowerCase()),
-                    );
-                  if (!models.length) return null;
-                  matches += models.length;
-                  return (
-                    <section key={id + group.via}>
-                      <div className="modelGroup">
-                        <b>{title}</b>
-                        {account && (
-                          <button
-                            title="Sign in or change account"
-                            onClick={() => start(id)}
-                            disabled={group.status === "Install"}
-                          >
-                            <LogIn />
-                            {group.routes &&
-                            Object.values(group.routes).some((ids) =>
-                              ids.some(Boolean),
-                            )
-                              ? group.defaultStatus === "Connected"
-                                ? "Switch default"
-                                : "Sign in to default"
-                              : ready
-                                ? "Switch account"
-                                : group.status}
-                          </button>
+                    <section key={id} className="providerSection">
+                      <button
+                        type="button"
+                        className="providerToggle"
+                        data-provider={id}
+                        aria-expanded={visible}
+                        disabled={!count}
+                        onClick={(e) => {
+                          const button = e.currentTarget;
+                          expand(visible ? null : id);
+                          requestAnimationFrame(() =>
+                            button.scrollIntoView({ block: "nearest" }),
+                          );
+                        }}
+                      >
+                        <ChevronDown />
+                        <strong>{names[id]}</strong>
+                        {id === value.provider && (
+                          <Check
+                            className="currentProvider"
+                            aria-label="Current provider"
+                          />
                         )}
-                        {!account && catalog[id].env && !ready && (
-                          <button onClick={() => settings(id)}>
-                            {group.status}
-                          </button>
+                        {count > 0 && id !== "local" && (
+                          <span>
+                            {count} {count === 1 ? "model" : "models"}
+                          </span>
                         )}
-                        <small className={ready ? "ready" : ""}>
-                          {ready
-                            ? group.source === "Presets"
-                              ? "Signed in · presets"
-                              : group.status
-                            : group.source === "Presets"
-                              ? "Suggested"
-                              : group.status}
+                        <small
+                          className={connected || id === "local" ? "ready" : ""}
+                        >
+                          {rows ? status || "Unavailable" : "Checking..."}
                         </small>
-                      </div>
-                      {ready && account && ["codex", "gemini"].includes(id) && (
-                        <Usage
-                          names={config.profileNames}
-                          group={group}
-                          refresh={refreshed[id]}
-                        />
-                      )}
-                      {ready && account && id === "claude" && (
-                        <div className="usageNote">
-                          Existing Claude Code sign-in · Quota unavailable
-                        </div>
-                      )}
-                      {ready && group.via === "api" && catalog[id].env && (
-                        <div className="usageNote">
-                          Configured API key · Quota unavailable
-                        </div>
-                      )}
-                      {models.map((o) => {
-                        const key = identity(o),
-                          pinned = stars.includes(key),
-                          selected =
-                            identity(value) === key &&
-                            (value.profile || "") === o.profile;
-                        const routes = group.routes?.[o.model] || [];
-                        return (
-                          <div className="modelLine" key={key}>
-                            <button
-                              aria-pressed={selected}
-                              title={o.model}
-                              disabled={group.status === "Install"}
-                              data-model-provider={id}
-                              data-route={group.via}
-                              onClick={() => {
-                                if (!ready && account) return start(id);
-                                if (!ready && !account && catalog[id].env)
-                                  return settings(id);
-                                choose(o);
-                                close();
-                              }}
-                            >
-                              <span>{pretty(o.model)}</span>
-                              {selected && <Check />}
-                            </button>
-                            {routes.length > 1 ? (
-                              <select
-                                aria-label={"Account for " + o.model}
-                                value={o.profile}
-                                onChange={(e) =>
-                                  pick({ ...picked, [o.model]: e.target.value })
-                                }
-                              >
-                                {routes.map((id) => (
-                                  <option key={id} value={id}>
-                                    {id
-                                      ? config.profileNames?.[id] ||
-                                        "Unnamed account"
-                                      : "Default account"}
-                                  </option>
-                                ))}
-                              </select>
-                            ) : o.profile ? (
-                              <small>
-                                {config.profileNames?.[o.profile] ||
-                                  "Unnamed account"}
-                              </small>
-                            ) : null}
-                            <button
-                              title={
-                                pinned ? "Remove favorite" : "Favorite model"
-                              }
-                              aria-pressed={pinned}
-                              onClick={() => {
-                                const next = pinned
-                                  ? stars.filter((k) => k !== key)
-                                  : [...stars, key];
-                                star(next);
-                                localStorage.starModels = JSON.stringify(next);
-                              }}
-                            >
-                              <Star />
-                            </button>
-                          </div>
-                        );
-                      })}
+                      </button>
+                      {visible && renderGroups(id)}
                     </section>
                   );
-                });
+                }
+                return renderGroups(id);
               })}
-              {!pending && !matches && (
+              {!pending && searching && !matches && (
                 <p>
                   No matching models. Try another search or clear favorites.
                 </p>
               )}
             </div>
             <div className="modelHint">
-              Choose a model or star it for quick access. Account availability
-              and usage limits can change.
+              {searching
+                ? "Select a result or use the arrow keys and Enter."
+                : "Open a provider to see its models and account options."}
             </div>
           </>
         )}
@@ -332,6 +242,170 @@ export function Picker({ value, choose, config, close, settings }) {
     </DialogLayer>,
     document.body,
   );
+
+  function renderGroups(id) {
+    if (!groups[id]?.length)
+      return (
+        <div key={id} className="modelGroup">
+          {names[id]}
+          <small>{groups[id] ? "Unavailable" : "Checking…"}</small>
+        </div>
+      );
+    return groups[id].map((group) => {
+      const account = group.via === "account",
+        ready = group.status === "Connected" || id === "local";
+      const title = account
+        ? names[id]
+        : catalog[id].name + (catalog[id].env ? " API" : "");
+      const models = group.models
+        .map((model) => {
+          const routes = group.routes?.[model] || [];
+          const preferred = picked[model] ?? value.profile ?? "";
+          return {
+            model,
+            provider: id,
+            via: group.via,
+            profile: routes.includes(preferred) ? preferred : routes[0] || "",
+          };
+        })
+        .filter(
+          (o) =>
+            (!filter || stars.includes(identity(o))) &&
+            [title, o.model, pretty(o.model)]
+              .join(" ")
+              .toLowerCase()
+              .includes(q.trim().toLowerCase()),
+        );
+      if (!models.length) return null;
+      matches += models.length;
+      return (
+        <section key={id + group.via} className="modelRoute">
+          <div className="modelGroup">
+            <b>
+              {searching
+                ? title
+                : account
+                  ? "Account sign-in"
+                  : group.via === "api" && catalog[id].env
+                    ? "API connection"
+                    : title}
+            </b>
+            {account && (
+              <button
+                title="Sign in or change account"
+                onClick={() => start(id)}
+                disabled={group.status === "Install"}
+              >
+                <LogIn />
+                {group.routes &&
+                Object.values(group.routes).some((ids) => ids.some(Boolean))
+                  ? group.defaultStatus === "Connected"
+                    ? "Switch default"
+                    : "Sign in to default"
+                  : ready
+                    ? "Switch account"
+                    : group.status}
+              </button>
+            )}
+            {!account && catalog[id].env && !ready && (
+              <button onClick={() => settings(id)}>{group.status}</button>
+            )}
+            <small className={ready ? "ready" : ""}>
+              {ready
+                ? group.source === "Presets"
+                  ? "Signed in · presets"
+                  : group.status
+                : group.source === "Presets"
+                  ? "Suggested"
+                  : group.status}
+            </small>
+          </div>
+          {!searching &&
+            ready &&
+            account &&
+            ["codex", "gemini"].includes(id) && (
+              <Usage
+                names={config.profileNames}
+                group={group}
+                refresh={refreshed[id]}
+              />
+            )}
+          {ready && account && id === "claude" && (
+            <div className="usageNote">
+              Existing Claude Code sign-in · Quota unavailable
+            </div>
+          )}
+          {ready && group.via === "api" && catalog[id].env && (
+            <div className="usageNote">
+              Configured API key · Quota unavailable
+            </div>
+          )}
+          {models.map((o) => {
+            const key = identity(o),
+              pinned = stars.includes(key),
+              selected =
+                identity(value) === key && (value.profile || "") === o.profile;
+            const routes = group.routes?.[o.model] || [];
+            return (
+              <div className="modelLine" key={key}>
+                <button
+                  aria-pressed={selected}
+                  title={o.model}
+                  disabled={group.status === "Install"}
+                  data-model-provider={id}
+                  data-route={group.via}
+                  onClick={() => {
+                    if (!ready && account) return start(id);
+                    if (!ready && !account && catalog[id].env)
+                      return settings(id);
+                    choose(o);
+                    close();
+                  }}
+                >
+                  <span>{pretty(o.model)}</span>
+                  {selected && <Check />}
+                </button>
+                {routes.length > 1 ? (
+                  <select
+                    aria-label={"Account for " + o.model}
+                    value={o.profile}
+                    onChange={(e) =>
+                      pick({ ...picked, [o.model]: e.target.value })
+                    }
+                  >
+                    {routes.map((id) => (
+                      <option key={id} value={id}>
+                        {id
+                          ? config.profileNames?.[id] || "Unnamed account"
+                          : "Default account"}
+                      </option>
+                    ))}
+                  </select>
+                ) : o.profile ? (
+                  <small>
+                    {config.profileNames?.[o.profile] || "Unnamed account"}
+                  </small>
+                ) : null}
+                <button
+                  title={pinned ? "Remove favorite" : "Favorite model"}
+                  aria-pressed={pinned}
+                  onClick={() => {
+                    const next = pinned
+                      ? stars.filter((k) => k !== key)
+                      : [...stars, key];
+                    star(next);
+                    localStorage.starModels = JSON.stringify(next);
+                  }}
+                >
+                  <Star />
+                </button>
+              </div>
+            );
+          })}
+        </section>
+      );
+    });
+  }
 }
 export default function ModelButton({
   value,

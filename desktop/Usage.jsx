@@ -68,7 +68,7 @@ export default function Usage({ group, names, refresh }) {
     ? [...new Set(Object.values(group.routes).flat())].sort()
     : [""];
   return (
-    <details className="usageBlock" open>
+    <details className="usageBlock">
       <summary>Usage · Existing sign-ins on this PC</summary>
       {profiles.map((p) => (
         <Account

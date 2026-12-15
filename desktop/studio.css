@@ -928,3 +928,120 @@ button.primary:hover {
 .tree .row button:first-child:has(svg) span {
   margin-left: 1px;
 }
+/* Keep small scroll regions clean. Show a drag handle for long content on hover. */
+.app
+  :is(
+    .composer,
+    .pins,
+    .threadStrip,
+    .threadList,
+    .activityScroll,
+    .snippet,
+    .cliStart,
+    .se-tabs,
+    .composer textarea
+  ) {
+  scrollbar-width: none;
+}
+:is(
+  .tree,
+  .talk,
+  .modelList,
+  .historyRows,
+  .sheetContent,
+  .patchPreview,
+  .roleMenu,
+  .studioStudy,
+  .commitInfo
+) {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+:is(
+  .tree,
+  .talk,
+  .modelList,
+  .historyRows,
+  .sheetContent,
+  .patchPreview,
+  .roleMenu,
+  .studioStudy,
+  .commitInfo
+):is(:hover, :focus-visible) {
+  scrollbar-color: color-mix(in srgb, var(--muted) 38%, transparent) transparent;
+}
+.controls .roleTrigger {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font-weight: 520;
+  padding: 6px 9px;
+  gap: 7px;
+  font-size: 12px;
+  min-width: 0;
+  border-radius: 7px;
+}
+.roleTrigger svg:first-child,
+.roleMenu button[aria-checked="true"] svg {
+  color: var(--accent);
+}
+.roleTrigger svg:last-child {
+  color: var(--muted);
+  width: 13px;
+}
+.controls .roleTrigger:is(:hover, [aria-expanded="true"]) {
+  background: var(--raised);
+  border-color: var(--muted);
+}
+.roleMenu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(312px, calc(100vw - 16px));
+  padding: 5px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 12px 40px #0003,
+    0 2px 8px #0001;
+  border-radius: 11px;
+  overflow: auto;
+}
+.roleMenu button {
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+.roleMenu button span {
+  flex: 1;
+  display: grid;
+  gap: 3px;
+}
+.roleMenu button svg {
+  color: var(--muted);
+  width: 17px;
+  height: 17px;
+}
+.roleMenu strong {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 560;
+}
+.roleMenu small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.roleMenu button[aria-checked="true"] {
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+}
+.roleMenu button:focus-visible {
+  outline-offset: -1px;
+}
+.roleMenu button:hover {
+  background: var(--raised);
+}

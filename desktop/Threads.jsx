@@ -1,3 +1,4 @@
+import RolePicker from "./RolePicker";
 import FileIcon from "./FileIcon";
 import ModelButton from "./Models";
 import catalog from "./engine/catalog.cjs";
@@ -28,16 +29,6 @@ export const fresh = (role = "builder") => ({
   model: "",
   ...JSON.parse(localStorage.studioChoice || "{}"),
 });
-const roles = [
-  "builder",
-  "architect",
-  "debugger",
-  "reviewer",
-  "tester",
-  "mentor",
-  "examiner",
-  "researcher",
-];
 export function Threads({
   items,
   set,
@@ -348,16 +339,12 @@ export function Threads({
           >
             <Paperclip />
           </button>
-          <select
-            aria-label="Agent role"
-            disabled={!!busy[t.id]}
+          <RolePicker
+            key={t.id}
             value={t.role}
-            onChange={(e) => change({ role: e.target.value })}
-          >
-            {roles.map((r) => (
-              <option key={r}>{r}</option>
-            ))}
-          </select>
+            disabled={!!busy[t.id]}
+            choose={(role) => change({ role })}
+          />
           <span className="sendHint">Enter to send</span>
           {busy[t.id] ? (
             <button

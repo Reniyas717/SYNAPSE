@@ -61,6 +61,13 @@ export function modelFor(path, content, scheme = "workspace") {
 
 export const options = {
   automaticLayout: true,
+  scrollbar: {
+    vertical: "auto",
+    horizontal: "auto",
+    verticalScrollbarSize: 6,
+    horizontalScrollbarSize: 6,
+    useShadows: false,
+  },
   wordWrap: "on",
   wrappingIndent: "indent",
   fontFamily: '"Geist Mono Variable", Consolas, monospace',
