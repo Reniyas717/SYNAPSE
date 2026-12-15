@@ -78,6 +78,15 @@ module.exports = async ({ win, app, dialog }) => {
   await wait(
     'document.querySelectorAll(".modelGroup small").length>=6 && !document.querySelector(".modelSheet").textContent.includes("Checking")',
   );
+  if (await js('!!document.querySelector(".usageBlock")')) {
+    await wait(
+      '!document.querySelector(".modelSheet").textContent.includes("Loading usage")',
+    );
+    console.log(
+      "Usage windows",
+      await js('document.querySelectorAll(".usageWindow progress").length'),
+    );
+  }
   await shot("models");
   const ids = await js(
     `Array.from(document.querySelectorAll('[data-model-provider="codex"][data-route="account"]'),b=>b.title)`,
