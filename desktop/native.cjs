@@ -18,7 +18,7 @@ function locate(name,env=process.env){
  }
  return null
 }
-function manager(send){
+function manager(send,versionOnly=false){
  const running=new Map()
  const dimensions=n=>Math.max(2,Math.min(500,Number(n)|0))
  function stop(id){const p=running.get(id);running.delete(id);p?.kill()}
@@ -32,8 +32,8 @@ function manager(send){
  if(model&&!/^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,120}$/.test(model))throw Error('Enter a model ID without flags.')
  const env={...process.env,TERM:'xterm-256color',COLORTERM:'truecolor'}
  for(const key of Object.keys(env))if(/^(ELECTRON_|CODEX_|T3_|GROQ_API_KEY|SUPABASE_|OPENAI_API_KEY|ANTHROPIC_API_KEY|GEMINI_API_KEY|GOOGLE_API_KEY)/i.test(key))delete env[key]
- if(spec.extra)env.PATH=spec.extra+path.delimiter+env.PATH
- const p=require('node-pty').spawn(spec.file,[...spec.args,...(model?['--model',model]:[])],{cwd,env,name:'xterm-256color',useConptyDll:process.platform==='win32',cols:dimensions(cols),rows:dimensions(rows)})
+ if(spec.extra){const key=Object.keys(env).find(k=>k.toLowerCase()==='path')||'PATH';env[key]=spec.extra+path.delimiter+(env[key]||'')}
+ const p=require('node-pty').spawn(spec.file,[...spec.args,...(versionOnly?['--version']:model?['--model',model]:[])],{cwd,env,name:'xterm-256color',useConptyDll:process.platform==='win32',cols:dimensions(cols),rows:dimensions(rows)})
  running.set(id,p)
  p.onData(data=>{if(running.get(id)===p)send({id,data})})
  p.onExit(({exitCode})=>{if(running.get(id)===p){running.delete(id);send({id,exitCode})}})

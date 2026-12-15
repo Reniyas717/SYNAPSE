@@ -27,7 +27,7 @@ const action = (name, fn) =>
       throw Error("Untrusted frame");
     return fn(...args);
   });
-const native=require('./native.cjs').manager(data=>send('Native',data))
+const native=require('./native.cjs').manager(data=>send('Native',data),!app.isPackaged&&process.argv.includes('--smoke'))
 function reset() {
  native.reset()
   terminal.stop();
