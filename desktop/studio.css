@@ -82,7 +82,7 @@ button.primary:hover{background:#ffc372}
 .pins button{font:11px var(--mono);background:var(--raised);max-width:100%;overflow:hidden}
 .overlay{position:fixed;inset:0;z-index:1000;background:#0008;display:grid;place-items:center}
 .sheet{width:min(480px,90vw);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 24px 80px #0004;padding:24px;position:relative;max-height:85vh;overflow:auto}
-.sheet.study,.sheet.diff{width:min(900px,90vw)}
+.sheet.arena form,.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair section{min-width:0;overflow-wrap:anywhere}.pair details{margin:12px 0}.pair summary{cursor:pointer;color:var(--accent)}.sheet.arena form textarea{grid-column:1/-1;min-height:80px}.sheet.arena,.sheet.study,.sheet.diff{width:min(900px,90vw)}
 .sheet>.close{position:absolute;right:12px;top:12px}
 .settings label{display:block;margin-bottom:16px}
 .settings select,.settings input:not([type=checkbox]),.palette input,.preview input{display:block;width:100%;margin:7px 0}

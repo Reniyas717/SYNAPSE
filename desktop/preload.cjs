@@ -1,6 +1,6 @@
 const {contextBridge,ipcRenderer}=require('electron')
 const api={}
-for(const key of 'open list read write search git checkpoints snapshot settings configure cloud state persist run cancel terminalStart terminalStop terminalWrite terminalResize preview'.split(' ')){
+for(const key of 'arenaStage arenaTest open list read write search git checkpoints snapshot settings configure cloud state persist run cancel terminalStart terminalStop terminalWrite terminalResize preview'.split(' ')){
  api[key]=(...args)=>ipcRenderer.invoke('studio:'+key,...args)
 }
 for(const key of ['Terminal','Activity']){

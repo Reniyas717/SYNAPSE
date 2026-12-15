@@ -29,6 +29,8 @@ function bind(){
  })
  action('checkpoints',()=>db.checkpoints(here().root))
  action('snapshot',id=>db.snapshot(here().root,id))
+ action('arenaStage',edits=>require('./arena.cjs').stage(here(),edits))
+ action('arenaTest',cwd=>require('./arena.cjs').test(here(),cwd))
  action('search',q=>require('./search.cjs')(here(),q))
  action('git',(...args)=>require('./git.cjs')(here().root,...args))
  action('settings',providers.settings)

@@ -7,7 +7,7 @@ const copy=(src,dest,filter)=>fs.cpSync(src,dest,{recursive:true,filter})
 copy(runtime,root,src=>!src.endsWith('default_app.asar'))
 fs.renameSync(path.join(root,'electron.exe'),path.join(root,'Synapse Studio.exe'))
 fs.mkdirSync(target,{recursive:true})
-for(const name of ['main.cjs','preload.cjs','store.cjs','files.cjs','search.cjs','git.cjs','providers.cjs','shell.cjs','dist','engine']){
+for(const name of ['main.cjs','arena.cjs','preload.cjs','store.cjs','files.cjs','search.cjs','git.cjs','providers.cjs','shell.cjs','dist','engine']){
  copy(path.join(__dirname,name),path.join(target,name),src=>!src.endsWith('.test.cjs')&&!src.endsWith('.png'))
 }
 const pty=path.dirname(require.resolve('node-pty/package.json'))

@@ -8,7 +8,8 @@ import Sidebar from './Sidebar'
 import Settings from './Settings'
 import Study from './study/Study'
 import {Threads,fresh,uid} from './Threads'
-import {Files,Search,GitBranch,History,Sun,Moon,FolderOpen,Globe,ChartNoAxesCombined,Settings2,PanelRight,Command,X,Ghost,SquareTerminal} from 'lucide-react'
+import Arena from './Arena'
+import {Swords,Files,Search,GitBranch,History,Sun,Moon,FolderOpen,Globe,ChartNoAxesCombined,Settings2,PanelRight,Command,X,Ghost,SquareTerminal} from 'lucide-react'
 window.MonacoEnvironment={getWorkerUrl:()=>new URL('worker.js',location.href).href}
 const api=window.studio
 const views={Files,Search,Git:GitBranch,History}
@@ -39,6 +40,7 @@ function Studio(){
  chat(true);set(old=>old.map(t=>t.id===id?{...t,pins:[...new Set([...t.pins,path])]}:t))
  }
  function decide(ok){
+ if(proposal.arena&&ok)log(old=>old.map(s=>s.id===proposal.arena?{...s,edits:s.edits+1}:s))
  if(proposal.sid){
  if(ok)log(old=>old.map(s=>s.id===proposal.sid?{...s,edits:s.edits+1}:s))
  set(old=>old.map(t=>t.id!==proposal.thread?t:{...t,messages:t.messages.map(m=>m.sid!==proposal.sid?m:{...m,edits:m.edits.map((e,i)=>i===proposal.index?{...e,decision:ok?'Applied':'Declined'}:e)})}))
@@ -66,7 +68,7 @@ function Studio(){
  <button onClick={openFolder} title="Open folder · Ctrl+O"><FolderOpen/>{project?.name||'Open folder'}</button>
  <div className="spacer"/>
  {project&&<>{ghost?<button className="primary" onClick={finish}><Ghost/>End solo practice</button>:<select aria-label="Mode" value={mode} onChange={e=>change(e.target.value)}><option value="build">Build</option><option value="learn">Learn</option><option value="research">Research</option></select>}
- {icon(Globe,'Preview local app',()=>display('preview'))}{icon(SquareTerminal,'Terminal',()=>shell(!terminal),terminal)}
+ {!ghost&&icon(Swords,'Agent Arena',()=>display('arena'))}{icon(Globe,'Preview local app',()=>display('preview'))}{icon(SquareTerminal,'Terminal',()=>shell(!terminal),terminal)}
  {icon(PanelRight,'Agents',()=>chat(!right),right)}</>}
  {icon(Command,'Commands · Ctrl+Shift+P',()=>display('palette'))}
  {icon(ChartNoAxesCombined,'Study history',()=>display('study'))}
@@ -84,6 +86,7 @@ function Studio(){
  </main>}
  <footer className="status"><span>{project?.root||'Local workspace'}</span><div className="spacer"/>{ghost?'Ghost mode':config.provider==='local'?'Offline tools':config.provider}</footer>
  {modal&&<div className="overlay" onMouseDown={e=>{if(e.target===e.currentTarget)display('')}}><section className={'sheet '+modal} role="dialog" aria-label={modal}><button className="close" aria-label="Close" onClick={()=>display('')}><X/></button>
+ {modal==='arena'&&<Arena {...{active,config,mode,record,error}} review={edit=>{review(edit);display('')}}/>}
  {modal==='settings'&&<Settings config={config} save={async values=>{try{settings(await api.configure(values));display('')}catch(e){error(e)}}}/>}
  {modal==='study'&&<><h2>Study history</h2><Study sessions={sessions||[]} onGhost={concept=>{if(!project)return tell('Open a project first');review(null);challenge({started:Date.now(),edits:0,concept:concept||'Independent work'});display('')}}/></>}
  {modal==='preview'&&<form onSubmit={async e=>{e.preventDefault();try{await api.preview(e.target.elements.url.value);display('')}catch(e){error(e)}}}><h2>Local preview</h2><input name="url" defaultValue="http://localhost:3000" autoFocus/><button className="primary">Open preview</button></form>}
