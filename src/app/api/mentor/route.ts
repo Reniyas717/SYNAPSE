@@ -48,9 +48,9 @@ export async function POST(request: Request) {
         },
         signal: AbortSignal.timeout(20000),
         body: JSON.stringify({
-          model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+          model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
           response_format: { type: "json_object" },
-          max_completion_tokens: 850,
+          max_completion_tokens: 2048,
           temperature: 0.2,
           messages: messages(payload),
         }),

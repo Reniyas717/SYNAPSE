@@ -11,7 +11,7 @@ Extract the entire portable archive. Keep the executable alongside its resources
 5. Start another thread with the plus button. Use Reviewer for a second opinion, Mentor for learning and Examiner for a project viva. The desktop viva uses text. The browser lab retains dictation and speech playback.
 
 ## Model access
-Open Settings and choose Groq or Ollama. Groq uses an OS-encrypted API key and defaults to llama-3.3-70b-versatile. Ollama expects a locally served model on port 11434 and defaults to qwen2.5-coder:7b. Override the model per thread. Requests use the selected source snapshots and prior conversation. Check for secrets before sharing. The researcher role works with project evidence and cannot browse.
+Open Settings and choose Groq or Ollama. Groq uses an OS-encrypted API key and defaults to openai/gpt-oss-120b. Ollama expects a locally served model on port 11434 and defaults to qwen2.5-coder:7b. Override the model per thread. Requests use the selected source snapshots and prior conversation. Check for secrets before sharing. The researcher role works with project evidence and cannot browse.
 
 Use Build to request edits. Learn suppresses patches and command suggestions. Research requests an independent check. Ghost mode hides conversations during practice. It does not block other apps. Thread history, file versions, activity and drafts reside in the local profile. SQLite history is not encrypted. Use a private OS account.
 

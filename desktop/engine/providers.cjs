@@ -14,7 +14,7 @@ async function complete({ provider, apiKey, model, signal }, messages) {
 
   const options = groq
     ? {
-        model: model?.trim() || "llama-3.3-70b-versatile",
+        model: model?.trim() || "openai/gpt-oss-120b",
         temperature: 0.15,
         max_completion_tokens: 4096,
         response_format: { type: "json_object" },

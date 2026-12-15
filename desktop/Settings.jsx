@@ -34,7 +34,7 @@ export default function Settings({ config, save }) {
           defaultValue={provider === config.provider ? config.model : ""}
           placeholder={
             provider === "groq"
-              ? "llama-3.3-70b-versatile"
+              ? "openai/gpt-oss-120b"
               : provider === "ollama"
                 ? "qwen2.5-coder:7b"
                 : "Built-in rules"
