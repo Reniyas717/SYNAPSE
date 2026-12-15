@@ -3,7 +3,7 @@ import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import { Plus, X, Columns2 } from "lucide-react";
 const api = window.studio;
-const labels = { codex: "Codex", claude: "Claude Code", gemini: "Gemini CLI" };
+const labels = { codex: "Codex", claude: "Claude Code", gemini: "Google / Gemini" };
 export function Console({ session, visible, stop }) {
   const { id, name, model } = session;
   const host = useRef(null);

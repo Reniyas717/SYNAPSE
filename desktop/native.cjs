@@ -71,12 +71,12 @@ function manager(send, versionOnly = false) {
     p?.kill();
   }
   return {
-    available: () => Object.fromEntries(tools.map((t) => [t, !!locate(t)])),
+    available: () => Object.fromEntries(tools.map((t) => [t, !!locate(t)||(t==="gemini"&&!!locate("agy"))])),
     start(cwd, id, name, model, cols, rows, login=false) {
       if (running.has(id)) return;
       if (!/^[a-f0-9-]{36}$/.test(id) || running.size >= 8)
         throw Error("Use a fresh session or close an existing CLI.");
-      const spec = locate(login&&name==="gemini"?"agy":name);
+      const spec = name==="gemini"?(locate("agy")||locate(name)):locate(name);
       if (!spec) throw Error("Install " + name + " and reopen Studio.");
       if (model && !/^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,120}$/.test(model))
         throw Error("Enter a model ID without flags.");
