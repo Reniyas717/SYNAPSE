@@ -1,0 +1,12 @@
+FROM node:22-bookworm-slim
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+ARG NEXT_PUBLIC_SUPABASE_URL
+ARG NEXT_PUBLIC_SUPABASE_ANON_KEY
+ARG NEXT_PUBLIC_JUDGE0_URL
+RUN npm run build
+USER node
+EXPOSE 3000
+CMD ["npm","start"]
