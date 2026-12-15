@@ -113,7 +113,7 @@ export function Threads({
         role: "assistant",
         content: out.reply,
         sid,
-        agent: t.role+" ? "+info.name,
+        agent: t.role+" / "+info.name,
       };
       patch(t.id, (v) => ({ messages: [...v.messages, message] }));
       record({
@@ -195,7 +195,7 @@ export function Threads({
             onClick={() => pick(v.id)}
           >
             {busy[v.id] ? "◉ " : ""}
-            {v.role} ? {catalog[v.provider||config.provider].name} {items.length - items.indexOf(v)}
+            {v.role} / {catalog[v.provider||config.provider].name} {items.length - items.indexOf(v)}
           </button>
         ))}
       </div>

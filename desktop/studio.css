@@ -570,3 +570,5 @@ button.primary:hover {
 .cliStart small{margin-left:auto;color:var(--muted)}
 .cliStart input[name=model]{width:100%;margin:18px 0}
 .cliStart input[type=radio]{accent-color:var(--accent)}
+
+.sheet.arena label{display:grid;gap:6px;min-width:0}.sheet.arena label>*{min-width:0;width:100%}
