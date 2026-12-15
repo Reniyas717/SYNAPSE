@@ -5,7 +5,7 @@ Use Node.js 22 and npm. From the repository root run npm ci, then npm run dev. O
 
 ## Cloud configuration
 1. Create a Supabase project and enable email/password auth. Set the site URL to the app origin and allow the local development origin for testing.
-2. Apply the three SQL files in supabase/migrations in numerical order using the SQL editor. Use a fresh database. The migrations create student-owned histories, private duel rooms and an atomic race function.
+2. Apply the four SQL files in supabase/migrations in numerical order using the SQL editor. Use a fresh database. The migrations create student-owned histories, private duel rooms and an atomic race function and desktop summary storage.
 3. Copy .env.example to .env.local. Supply NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY from the project connection settings. Use a publishable or anon client key. Keep service-role credentials out of the application.
 4. Supply GROQ_API_KEY on the server. Optionally specify GROQ_MODEL for a compatible JSON chat model. Restart the app after changes.
 5. Sign up, confirm email if enabled, run a challenge, finish and reload. Confirm the attempt is present for that account only. Test a duel using a second browser profile.

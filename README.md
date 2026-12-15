@@ -4,7 +4,13 @@
 
 A programming lab for a simple question. After the tests pass, can you explain your solution and solve a related problem without help?
 
-## Try the lab
+## Desktop IDE
+
+Run **npm ci** and **npm run studio** with Node 22.12 or newer. Open a trusted local project, attach source files to a thread and inspect proposed changes in Monaco. Choose offline checks, Groq or Ollama. The native terminal, Git panel and SQLite history stay on the desktop.
+
+[Desktop setup, controls and model configuration](docs/studio.md) ? [Architecture](docs/architecture.md)
+
+## Try the web lab
 
 Use Node 22. Run these commands and open [localhost:3000](http://localhost:3000).
 
