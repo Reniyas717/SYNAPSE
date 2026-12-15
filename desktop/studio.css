@@ -902,3 +902,29 @@ button.primary:hover {
 .modelShade::backdrop {
   background: transparent;
 }
+.fileGlyph {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  vertical-align: middle;
+  object-fit: contain;
+}
+.lightGlyph,
+:root[data-theme="light"] .darkGlyph {
+  display: none;
+}
+:root[data-theme="light"] .lightGlyph {
+  display: inline-block;
+}
+.tree .row button:first-child {
+  padding-block: 4px;
+}
+.tree .row button:first-child:not(:has(svg)) {
+  padding-left: 25px;
+}
+.tree .row button:first-child:has(svg) {
+  gap: 5px;
+}
+.tree .row button:first-child:has(svg) span {
+  margin-left: 1px;
+}

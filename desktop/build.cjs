@@ -15,3 +15,11 @@ esbuild.buildSync({
   define: { "process.env.NODE_ENV": '"production"' },
 });
 fs.copyFileSync("index.html", "dist/index.html");
+const theme = "../node_modules/material-icon-theme";
+const version = require(theme + "/package.json").version;
+const marker = "dist/icons/version.txt";
+if (!fs.existsSync(marker) || fs.readFileSync(marker, "utf8") !== version) {
+  fs.cpSync(theme + "/icons", "dist/icons", { recursive: true });
+  fs.writeFileSync(marker, version);
+}
+fs.copyFileSync(theme + "/LICENSE", "dist/icons/LICENSE");

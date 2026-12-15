@@ -1,10 +1,9 @@
+import Calendar from "./Calendar";
+import FileIcon from "./FileIcon";
 import { useEffect, useState } from "react";
 import {
   ChevronDown,
   ChevronRight,
-  FileCode2,
-  Folder,
-  FolderOpen,
   FilePlus2,
   RefreshCcw,
   Paperclip,
@@ -30,21 +29,8 @@ function Tree({ dir = "", level = 0, ctx }) {
               : ctx.open(f.path)
           }
         >
-          {f.dir ? (
-            expanded[f.path] ? (
-              <>
-                <ChevronDown />
-                <FolderOpen />
-              </>
-            ) : (
-              <>
-                <ChevronRight />
-                <Folder />
-              </>
-            )
-          ) : (
-            <FileCode2 />
-          )}
+          {f.dir && (expanded[f.path] ? <ChevronDown /> : <ChevronRight />)}
+          <FileIcon path={f.path} folder={f.dir} expanded={expanded[f.path]} />
           <span>{f.name}</span>
         </button>
         {!f.dir && (
@@ -95,7 +81,7 @@ function Find({ ctx }) {
           key={f.path}
           onClick={() => ctx.open(f.path, f.line)}
         >
-          {f.path} · {f.line}
+          <FileIcon path={f.path} /> {f.path} · {f.line}
           <small>{f.text}</small>
         </button>
       ))}
@@ -107,13 +93,26 @@ function Git({ ctx }) {
     [status, show] = useState(""),
     [branches, update] = useState([]);
   useEffect(() => {
-    Promise.all(["status", "history", "branches"].map((v) => api.git(v)))
-      .then(([a, b, c]) => {
-        show(a);
-        set(b.trim().split("\n"));
-        update(c.trim().split("\n"));
+    let active = true;
+    api
+      .git("status")
+      .then(async (status) => {
+        if (!active) return;
+        show(status);
+        const [history, branches] = await Promise.all([
+          api.git("history").catch(() => ""),
+          api.git("branches"),
+        ]);
+        if (!active) return;
+        set(history.trim().split("\n").filter(Boolean));
+        update(branches.trim().split("\n").filter(Boolean));
       })
-      .catch((e) => show(e.message));
+      .catch(() => {
+        if (active) show(null);
+      });
+    return () => {
+      active = false;
+    };
   }, [ctx.version]);
   async function change(op, value) {
     if (!value || !confirm("Switch to " + value + " and reload the workspace?"))
@@ -126,34 +125,48 @@ function Git({ ctx }) {
   }
   return (
     <>
-      <pre>{status}</pre>
-      <button className="outline" onClick={() => ctx.diff("diff")}>
-        Working tree diff
-      </button>
-      <h4>Branches</h4>
-      {branches.map((b) => (
-        <button className="result" key={b} onClick={() => change("switch", b)}>
-          {b}
-        </button>
-      ))}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          change("create", e.target.elements.branch.value);
-        }}
-      >
-        <input name="branch" placeholder="New branch + Enter" />
-      </form>
-      <h4>Recent commits</h4>
-      {list.map((l) => (
-        <button
-          className="result"
-          key={l}
-          onClick={() => ctx.diff("show", l.split(" ")[0])}
-        >
-          {l}
-        </button>
-      ))}
+      {status === null ? (
+        <p>Open a Git repository to see commit activity.</p>
+      ) : (
+        status && (
+          <>
+            <Calendar key={ctx.version} expand={ctx.calendar} />
+            <pre className="gitStatus">{status}</pre>
+            <button className="outline" onClick={() => ctx.diff("diff")}>
+              Working tree diff
+            </button>
+            <h4>Branches</h4>
+            {branches.map((b) => (
+              <button
+                className="result"
+                key={b}
+                onClick={() => change("switch", b)}
+              >
+                {b}
+              </button>
+            ))}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                change("create", e.target.elements.branch.value);
+              }}
+            >
+              <input name="branch" placeholder="New branch + Enter" />
+            </form>
+            <h4>Recent commits</h4>
+            {!list.length && <p>No commits on this branch.</p>}
+            {list.map((l) => (
+              <button
+                className="result"
+                key={l}
+                onClick={() => ctx.diff("show", l.split(" ")[0])}
+              >
+                {l}
+              </button>
+            ))}
+          </>
+        )
+      )}
     </>
   );
 }
@@ -171,7 +184,7 @@ function Saves({ ctx }) {
           key={i.id}
           onClick={() => api.snapshot(i.id).then(ctx.review).catch(ctx.error)}
         >
-          {i.path}
+          <FileIcon path={i.path} /> {i.path}
           <small>{new Date(i.created).toLocaleString()}</small>
         </button>
       ))}

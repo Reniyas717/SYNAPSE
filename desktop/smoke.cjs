@@ -7,6 +7,37 @@ module.exports = async ({ win, app, dialog }) => {
     input =
       "export function search(values, target) {  \n  return values.indexOf(target);\n}\n";
   fs.writeFileSync(file, input);
+  for (const name of [
+    "index.html",
+    "styles.css",
+    "App.tsx",
+    "readme.md",
+    "package.json",
+    "report.pdf",
+    "slides.pptx",
+    ".gitignore",
+    "main.py",
+    "vite.config.ts",
+  ])
+    fs.writeFileSync(path.join(dir, name), name === "package.json" ? "{}" : "");
+  fs.mkdirSync(path.join(dir, "src"));
+  const git = (...args) =>
+    require("node:child_process").execFileSync(
+      "git",
+      [
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.invalid",
+        "-c",
+        "commit.gpgSign=false",
+        ...args,
+      ],
+      { cwd: dir, windowsHide: true },
+    );
+  git("init", "-q");
+  git("add", ".");
+  git("commit", "-qm", "Add search helper");
   dialog.showOpenDialog = async () => ({ filePaths: [dir] });
   const js = (code) => win.webContents.executeJavaScript(code);
   const pause = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -44,6 +75,42 @@ module.exports = async ({ win, app, dialog }) => {
   await pause(350);
   console.log("editor light", await js(bg));
   await shot("dock-light");
+  assert.ok(
+    await js(
+      'Array.from(document.querySelectorAll(".fileGlyph")).every(img=>img.naturalWidth>0)',
+    ),
+  );
+  assert.ok(
+    await js(
+      'document.querySelector(".se-tabs img").src.endsWith("/javascript.svg")',
+    ),
+  );
+  await click('[aria-label="Git"]');
+  await wait(
+    'document.querySelector(".activityTitle strong")?.textContent==="1 commit"',
+  );
+  await shot("git-panel");
+  await click(".activityTitle button");
+  await wait(
+    'document.querySelectorAll(".year .activityDays button").length===365 && document.querySelector(".dayLog")?.textContent.includes("Add search helper")',
+  );
+  await shot("git-year");
+  assert.ok(
+    await js(
+      'Array.from(document.querySelectorAll(".year .activityMonths span")).every(s=>s.offsetHeight<22 && s.scrollWidth<=s.clientWidth)',
+    ),
+  );
+  await click('.year button[data-level="0"]');
+  await wait(
+    'document.querySelector(".year").textContent.includes("No commits on this date.")',
+  );
+  await click('.year button:not([data-level="0"])');
+  await wait('!!document.querySelector(".dayLog button")');
+  await click(".dayLog button");
+  await wait('!!document.querySelector(".sheet.diff")');
+  await click(".sheet .close");
+  await click('[aria-label="Files"]');
+  console.log("PASS file icons and Git calendar through commit diff");
   assert.equal(await js(bg), "rgb(255, 255, 255)");
   await click('[aria-label="Word wrap"]');
   await wait('localStorage.wordWrap==="off"');

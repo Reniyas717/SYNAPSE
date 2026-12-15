@@ -1,5 +1,6 @@
 import { Picker } from "./Models";
 import { AgentDock, DialogLayer, ExpandButton } from "./Layout";
+import Calendar from "./Calendar";
 import Native from "./Native";
 import { createRoot } from "react-dom/client";
 import { useRef, useEffect, useState } from "react";
@@ -35,6 +36,7 @@ window.MonacoEnvironment = {
 };
 const api = window.studio;
 const titles = {
+  activity: "Commit activity",
   settings: "Accounts and models",
   arena: "Agent Arena",
   study: "Study history",
@@ -374,6 +376,7 @@ function Studio() {
                 refresh,
                 review,
               }}
+              calendar={() => display("activity")}
               newFile={() => editor.current.openNew()}
               branch={async (op, v) => {
                 if (editor.current.isDirty())
@@ -467,7 +470,7 @@ function Studio() {
           : native && project
             ? "Native CLI"
             : project && thread
-              ? "Agent ? " +
+              ? "Agent · " +
                 (thread.model || thread.provider || config.provider)
               : "Default: " +
                 (JSON.parse(localStorage.studioChoice || "{}").provider ||
@@ -513,6 +516,19 @@ function Studio() {
                 <button role="alert" className="error" onClick={() => tell("")}>
                   {notice}
                 </button>
+              )}
+              {modal === "activity" && (
+                <Calendar
+                  full
+                  openCommit={async (hash) => {
+                    try {
+                      details(await api.git("show", hash));
+                      display("diff");
+                    } catch (e) {
+                      error(e);
+                    }
+                  }}
+                />
               )}
               {modal === "arena" && (
                 <Arena

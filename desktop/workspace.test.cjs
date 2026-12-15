@@ -99,3 +99,60 @@ test("Arena tests an isolated edit and leaves the source unchanged", async (t) =
   assert.equal(p.read("sum.test.cjs"), 'throw Error("old")');
   await assert.rejects(arena.test(p, p.root));
 });
+test("file icons resolve exact names, mixed case, compound suffixes and folders", () => {
+  const { iconFor } = require("./fileIcons.cjs");
+  assert.equal(iconFor("src/App.TSX"), "react_ts");
+  assert.equal(iconFor("api.d.ts"), "typescript-def");
+  assert.equal(iconFor(".gitignore"), "git");
+  assert.equal(iconFor("package.json"), "nodejs");
+  assert.equal(iconFor("unknown.xyzzy"), "file");
+  assert.equal(iconFor("constructor"), "file");
+  assert.equal(iconFor("src", true, true), "folder-src-open");
+});
+
+test("calendar spans leap day, aligns weekdays and stops at today", () => {
+  const { calendar, intensity } = require("./calendar.cjs");
+  const now = new Date(2024, 2, 1);
+  const year = calendar({ "2024-02-29": 5 }, true, now);
+  assert.equal(year.length, 365);
+  assert.equal(new Set(year.map((d) => d.key)).size, 365);
+  assert.equal(year.at(-2).count, 5);
+  assert.equal(year.at(-1).row, 6);
+  assert.equal(year.at(-1).key, "2024-03-01");
+  const mini = calendar({}, false, now);
+  assert.equal(mini[0].row, 1);
+  assert.equal(mini.at(-1).col, 13);
+  assert.deepEqual(
+    [0, 1, 3, 10, 100].map((n) => intensity(n, 100)),
+    [0, 1, 2, 3, 4],
+  );
+});
+
+test("activity counts shared Git commits once across branches and filters by local day", async (t) => {
+  const p = lab(t);
+  const run = require("./git.cjs");
+  const git = (...args) =>
+    require("node:child_process").execFileSync(
+      "git",
+      [
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.invalid",
+        "-c",
+        "commit.gpgSign=false",
+        ...args,
+      ],
+      { cwd: p.root, windowsHide: true },
+    );
+  git("init", "-q");
+  assert.deepEqual(await run(p.root, "activity"), {});
+  git("commit", "--allow-empty", "-qm", "First");
+  git("branch", "feature");
+  git("commit", "--allow-empty", "-qm", "Second");
+  const key = require("./calendar.cjs").dateKey(new Date());
+  assert.deepEqual(await run(p.root, "activity"), { [key]: 2 });
+  assert.equal((await run(p.root, "day", key)).trim().split("\n").length, 2);
+  assert.equal(await run(p.root, "day", "2001-01-01"), "");
+  await assert.rejects(run(p.root, "day", "--all"));
+});

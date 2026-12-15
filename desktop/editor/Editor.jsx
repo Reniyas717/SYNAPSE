@@ -1,3 +1,4 @@
+import FileIcon from "../FileIcon";
 import React, {
   forwardRef,
   useState,
@@ -6,7 +7,6 @@ import React, {
   useEffect,
 } from "react";
 import {
-  FileCode2,
   FilePlus2,
   WrapText,
   Save,
@@ -242,7 +242,7 @@ export default forwardRef(function Editor(
                     el.scrollIntoView({ block: "nearest", inline: "nearest" });
                 }}
               >
-                <FileCode2 />
+                <FileIcon path={d.path} />
                 <span>{d.path.split("/").at(-1)}</span>
                 {dirty(d) && <i aria-label="Unsaved" />}
               </button>

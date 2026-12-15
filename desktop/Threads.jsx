@@ -1,10 +1,10 @@
+import FileIcon from "./FileIcon";
 import ModelButton from "./Models";
 import catalog from "./engine/catalog.cjs";
 import Answer from "./Answer";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowUp,
-  FileCode2,
   ChevronDown,
   Plus,
   Paperclip,
@@ -252,7 +252,7 @@ export function Threads({
                 title={"Attach " + active.path}
                 onClick={() => change({ pins: [...t.pins, active.path] })}
               >
-                <FileCode2 />
+                <FileIcon path={active.path} />
                 <span>Attach {active.path.split("/").pop()}</span>
                 <Plus />
               </button>
@@ -316,6 +316,7 @@ export function Threads({
               title={p}
               onClick={() => change({ pins: t.pins.filter((x) => x !== p) })}
             >
+              <FileIcon path={p} />
               {p.split("/").pop()} <X />
             </button>
           ))}
