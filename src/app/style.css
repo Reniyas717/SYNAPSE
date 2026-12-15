@@ -1,0 +1,28 @@
+:root{--bg:#101110;--panel:#191a19;--line:#363735;--text:#f3f2eb;--muted:#abaea7;--accent:#ffb345;--mono:'Geist Mono Variable',monospace;color-scheme:dark}
+:root[data-theme=light]{--bg:#f8f7f2;--panel:#fff;--line:#d1d0c8;--text:#191915;--muted:#62635e;--accent:#a84a00;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px 'Geist Variable',sans-serif}
+button,input,select{font:inherit;color:inherit}
+button,select,input{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:10px 14px}
+button,select{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:background .16s,border-color .16s}
+button:hover{border-color:var(--muted)}
+button:disabled{cursor:default}
+button svg{width:17px;height:17px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button.primary{background:#ffb345;color:#171612;border-color:transparent;font-weight:650}
+button.primary:hover{background:#ffc16a}
+.actions,.top,.brand,.top nav,.toolbar,.heading,.race{display:flex;align-items:center;gap:12px}
+.top,.toolbar,.heading{justify-content:space-between}
+.top{min-height:72px;padding:12px 4%;border-bottom:1px solid var(--line)}
+.brand{font-size:24px;font-weight:680;letter-spacing:-1.1px;gap:8px}
+.top nav{gap:3px}
+.top nav button{background:none;border-color:transparent;color:var(--muted);text-transform:capitalize}
+.top nav button:hover,.top nav button[aria-current]{color:var(--text);background:var(--panel);border-color:var(--line)}
+.wrap{width:min(90%,1280px);margin:auto}
+.actions small,.hero small,.trace small,.heading small,.toolbar small,.list small{color:var(--accent);font:12px var(--mono);letter-spacing:.08em}
+dialog[open]{position:fixed;inset:0;margin:auto;z-index:10;width:min(400px,94vw);border:1px solid var(--line);background:var(--panel);padding:28px;border-radius:14px;box-shadow:0 0 0 100vmax #000a}
+dialog input{display:block;width:100%;margin:8px 0 20px}
+dialog button{margin:4px}
+@media(max-width:850px){.top{flex-wrap:wrap}.top nav{order:3;width:100%;overflow:auto}.top nav button{padding:8px;font-size:14px}}
+@media print{.top{display:none}}
