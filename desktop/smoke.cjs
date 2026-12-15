@@ -70,26 +70,20 @@ module.exports = async ({ win, app, dialog }) => {
   await wait(
     'document.querySelector(".xterm-rows")?.textContent.includes("Shell closed")',
   );
-  const selectProvider = async (id) => {
-    await js(
-      "(()=>{const s=document.querySelector(" +
-        JSON.stringify('[aria-label="Thread provider"]') +
-        ");s.value=" +
-        JSON.stringify(id) +
-        ';s.dispatchEvent(new Event("change",{bubbles:true}));return true})()',
-    );
-    await wait(
-      'document.querySelector(".threadStrip [aria-pressed=true]").textContent.includes(' +
-        JSON.stringify(
-          { codex: "Codex", gemini: "Gemini", claude: "Claude" }[id],
-        ) +
-        ")",
-    );
-  };
-  await selectProvider("codex");
-  await click('[title="New thread"]');
-  await selectProvider("gemini");
-  await selectProvider("claude");
+  await click(".modelButton")
+  await wait('document.querySelectorAll(".modelGroup small").length>=6 && !document.querySelector(".modelSheet").textContent.includes("Checking")')
+  await shot("models")
+  const providers=await js('Array.from(document.querySelectorAll("[data-model-provider]"),b=>b.dataset.modelProvider)')
+  for(const id of ['codex','gemini','claude','groq','ollama','local'])assert.ok(providers.includes(id),id)
+  await click('.modelLine button[title="Favorite model"]')
+  await click('[title="Favorites only"]')
+  await wait('document.querySelectorAll(".modelLine").length===1')
+  await click('[title="Favorites only"]')
+  await click('[data-model-provider="local"]')
+  await click('[title="New thread"]')
+  await click(".modelButton")
+  await click('[data-model-provider="local"]')
+  console.log("PASS grouped provider choices, favorites and switching")
   await click(".agentSwitcher button:last-child");
   const available = await js("window.studio.cliList()");
   for (const [name, installed] of Object.entries(available)) {

@@ -24,3 +24,4 @@
 .modelLine button:last-child{color:var(--muted)}
 .modelLine button[aria-pressed=true]:last-child svg,.modelSearch button[aria-pressed=true] svg{fill:var(--accent);stroke:var(--accent)}
 .modelHint{padding:10px 18px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+.modelSheet,.modelSheet *{box-sizing:border-box}.modelSheet .cliConsole{min-height:350px}.modelSheet .modelGroup{z-index:1}
