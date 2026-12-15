@@ -1,4 +1,5 @@
 export default {
+  output: process.env.SYNAPSE_STANDALONE === "1" ? "standalone" : undefined,
   devIndicators: false,
   async headers() {
     return [
