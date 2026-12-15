@@ -1,6 +1,6 @@
 import catalog from "./engine/catalog.cjs";
 import { useState } from "react";
-export default function Settings({ config, save, initial }) {
+export default function Settings({ config, save, initial, openModels }) {
   const [provider, pick] = useState(initial || config.provider);
   return (
     <form
@@ -10,7 +10,9 @@ export default function Settings({ config, save, initial }) {
         save(Object.fromEntries(new FormData(e.target)));
       }}
     >
-      <h2>Agent provider</h2>
+      <h2>Accounts and models</h2>
+      <button type="button" className="outline" onClick={openModels}>Browse models and sign in</button>
+      <details open={!!initial}><summary>Advanced API settings</summary>
       <p>
         Choose a default for new threads. Native agent sessions use their own
         sign-in. Studio threads use API keys and may incur provider charges.
@@ -66,7 +68,7 @@ export default function Settings({ config, save, initial }) {
           )}
         </div>
       )}
-      <details>
+      </details><details>
         <summary>Optional web dashboard connection</summary>
         <p>
           Use your web project's public Supabase settings. Sync only runs when

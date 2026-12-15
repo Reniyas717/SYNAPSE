@@ -1,3 +1,4 @@
+import {createPortal} from 'react-dom'
 import {useEffect,useRef,useState} from 'react'
 import {Search,Check,RefreshCw,ChevronDown,X,LogIn,Star} from 'lucide-react'
 import {Console} from './Native'
@@ -35,7 +36,7 @@ export function Picker({value,choose,config,close,settings}){
  }
  let matches=0
  const pending=order.some(id=>!groups[id])
- return <div className="modelShade" onMouseDown={e=>{if(e.currentTarget===e.target&&!login)close()}}>
+ return createPortal(<div className="modelShade" onClick={e=>e.stopPropagation()} onMouseDown={e=>{if(e.currentTarget===e.target&&!login)close()}}>
  <section ref={ref} className="modelSheet" role="dialog" aria-label="Choose model" onKeyDown={keydown}>
  {login?<><div className="modelHeader"><strong>Sign in with {names[login.name]}</strong><button onClick={finish}>Done · refresh</button></div>
  <p>Complete the provider’s sign-in in your browser or follow its instructions below. Return here when finished.</p>
@@ -56,8 +57,8 @@ export function Picker({value,choose,config,close,settings}){
  <small className={ready?'ready':''}>{ready?(group.source==='Presets'?'Signed in · presets':group.status):group.source==='Presets'?'Suggested':group.status}</small></div>
  {models.map(o=>{
  const key=identity(o),pinned=stars.includes(key),selected=identity(value)===key
- return <div className="modelLine" key={key}><button aria-pressed={selected} title={o.model} data-model-provider={id} data-route={group.via} onClick={()=>{
- if(!ready&&account&&group.status!=='Install')return start(id)
+ return <div className="modelLine" key={key}><button aria-pressed={selected} title={o.model} disabled={group.status==='Install'} data-model-provider={id} data-route={group.via} onClick={()=>{
+ if(!ready&&account)return start(id)
  if(!ready&&!account&&catalog[id].env)return settings(id)
  choose(o);close()
  }}><span>{pretty(o.model)}</span>{selected&&<Check/>}</button>
@@ -66,13 +67,13 @@ export function Picker({value,choose,config,close,settings}){
  })})}
  {!pending&&!matches&&<p>No matching models. Try another search or clear favorites.</p>}</div>
  <div className="modelHint">Select a model for this thread. Account availability and usage limits can change.</div></>}
- </section></div>
+ </section></div>,document.body)
 }
 export default function ModelButton({value,config,choose,settings,disabled}){
  const [open,toggle]=useState(false)
  const {provider,via}=value
- const model=value.model||(via==='account'?'':config.models?.[provider]||catalog[provider].model)
- return <><button className="modelButton" disabled={disabled} aria-label="Choose model" onClick={()=>toggle(true)}>
+ const model=value.model||(via==='account'?'Account default':config.models?.[provider]||catalog[provider].model)
+ return <><button type="button" className="modelButton" disabled={disabled} aria-label="Choose model" onClick={()=>toggle(true)}>
  <span>{via==='account'?names[provider]:catalog[provider].name}</span><b>{pretty(model)}</b><ChevronDown/></button>
  {open&&<Picker value={{provider,via,model}} config={config} choose={choose} settings={p=>{toggle(false);settings(p)}} close={()=>toggle(false)}/>}</>
 }

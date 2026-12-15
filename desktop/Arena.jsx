@@ -1,8 +1,10 @@
+import ModelButton from './Models'
 import catalog from "./engine/catalog.cjs";
 import { useState } from "react";
 import { uid } from "./Threads";
 const api = window.studio;
-export default function Arena({ active, config, mode, review, error, record }) {
+export default function Arena({ active, config, mode, review, error, record, settings }) {
+  const [choices,choose]=useState([JSON.parse(localStorage.studioChoice||'null')||{provider:config.provider,via:config.provider==='local'?'local':'api',model:''},{provider:'codex',via:'account',model:''}])
   const [rows, set] = useState([]),
     [busy, wait] = useState(false);
   const patch = (id, value) =>
@@ -10,10 +12,9 @@ export default function Arena({ active, config, mode, review, error, record }) {
   async function compare(e) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
-    const list = ["a", "b"].map((key) => ({
+    const list = choices.map((choice) => ({
       id: uid(),
-      provider: form.get(key + "Provider"),
-      model: form.get(key),
+      ...choice,
       started: Date.now(),
     }));
     if (
@@ -33,7 +34,7 @@ export default function Arena({ active, config, mode, review, error, record }) {
         try {
           const out = await api.run({
             id: r.id,
-            provider: r.provider,
+            provider: r.provider,via:r.via,
             model: r.model,
             role: "builder",
             mode,
@@ -86,27 +87,7 @@ export default function Arena({ active, config, mode, review, error, record }) {
         worktree. Review patches before applying them.
       </p>
       <form onSubmit={compare}>
-        {["a", "b"].map((key, i) => (
-          <label key={key}>
-            Agent {i + 1}
-            <select
-              aria-label={"Provider " + (i + 1)}
-              name={key + "Provider"}
-              defaultValue={
-                config.provider === "local" ? "groq" : config.provider
-              }
-            >
-              {Object.entries(catalog)
-                .filter(([id]) => id !== "local")
-                .map(([id, c]) => (
-                  <option key={id} value={id}>
-                    {c.name}
-                  </option>
-                ))}
-            </select>
-            <input name={key} placeholder="Model ID or default" />
-          </label>
-        ))}
+        {choices.map((choice,i)=><div key={i}>Agent {i+1}<ModelButton config={config} settings={settings} value={choice} disabled={busy} choose={v=>choose(prev=>prev.map((c,j)=>j===i?v:c))}/></div>)}
         <textarea name="task" required placeholder="Describe the change" />
         <button
           className="primary"

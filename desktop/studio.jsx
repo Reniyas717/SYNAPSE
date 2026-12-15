@@ -219,6 +219,7 @@ function Studio() {
     ...Object.fromEntries(
       recent.map((path) => ["Open " + path, () => openFolder(path)]),
     ),
+    "Choose default model":()=>openModels(true),
     "Provider settings": () => display("settings"),
     "Study history": () => display("study"),
     ...(project
@@ -479,7 +480,7 @@ function Studio() {
               <X />
             </button>
             {modal === "arena" && (
-              <Arena
+              <Arena settings={p=>{prefer(p);display("settings")}}
                 {...{ active, config, mode, record, error }}
                 review={(edit) => {
                   review(edit);
