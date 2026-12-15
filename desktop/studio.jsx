@@ -457,7 +457,7 @@ function Studio() {
           ? "Ghost mode"
           : native && project
             ? "Native CLI"
-            : "Default: " + config.provider}
+            : "Default: " + (JSON.parse(localStorage.studioChoice||"{}").provider||config.provider)}
       </footer>
       {picking&&<Picker config={config} value={JSON.parse(localStorage.studioChoice||"{}")} close={()=>openModels(false)} settings={p=>{openModels(false);prefer(p);display("settings")}} choose={choice=>{localStorage.studioChoice=JSON.stringify(choice);tell("New threads will use "+(choice.model||"Offline tools"))}}/>}
       {modal && (
@@ -489,12 +489,14 @@ function Studio() {
               />
             )}
             {modal === "settings" && (
-              <Settings
+              <Settings openModels={()=>{display("");openModels(true)}}
                 initial={preferred}
                 config={config}
                 save={async (values) => {
                   try {
                     settings(await api.configure(values));
+                    api.models(values.provider,true).catch(error);
+                    if(values.defaultAPI) localStorage.removeItem("studioChoice");
                     display("");
                   } catch (e) {
                     error(e);

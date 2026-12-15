@@ -14,9 +14,9 @@ export default function Settings({ config, save, initial, openModels }) {
       <button type="button" className="outline" onClick={openModels}>Browse models and sign in</button>
       <details open={!!initial}><summary>Advanced API settings</summary>
       <p>
-        Choose a default for new threads. Native agent sessions use their own
-        sign-in. Studio threads use API keys and may incur provider charges.
+        Optional API connections can incur separate charges.
       </p>
+      <label><input type="checkbox" name="defaultAPI"/> Use this connection for new threads</label>
       <label>
         Provider
         <select

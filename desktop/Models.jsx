@@ -7,7 +7,7 @@ import './models.css'
 const api=window.studio
 const names={codex:'ChatGPT / Codex',claude:'Claude Code',gemini:'Google / Antigravity',groq:'Groq',ollama:'Ollama',local:'Offline'}
 const order=Object.keys(names)
-const pretty=id=>id? id.replace(/^gpt-/,'GPT-').replace(/^gemini-/,'Gemini ').replace(/-(high|low|medium|xhigh|luna|astra|sol)$/i,(_,suffix)=>' '+suffix[0].toUpperCase()+suffix.slice(1)).replace(/^(opus|sonnet|haiku)$/,v=>'Claude '+v[0].toUpperCase()+v.slice(1)):'Offline tools'
+const pretty=id=>id? id.replace(/^gpt-/,'GPT-').replace(/^gemini-/,'Gemini ').replace('-hydrogen',' Hydrogen').replace(/-(high|low|medium|xhigh|luna|astra|sol)$/i,(_,suffix)=>' '+suffix[0].toUpperCase()+suffix.slice(1)).replace(/^(opus|sonnet|haiku)$/,v=>'Claude '+v[0].toUpperCase()+v.slice(1)):'Offline tools'
 const identity=o=>[o.provider,o.via,o.model].join('/')
 export function Picker({value,choose,config,close,settings}){
  const [groups,set]=useState({}),[q,query]=useState(''),[login,sign]=useState(null),[filter,show]=useState(false)
@@ -31,7 +31,7 @@ export function Picker({value,choose,config,close,settings}){
  if(['ArrowDown','ArrowUp'].includes(e.key)){
  e.preventDefault()
  const i=buttons.indexOf(document.activeElement)
- buttons[(i+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length].focus()
+ buttons[(i+(e.key==='ArrowDown'?1:i<0?0:-1)+buttons.length)%buttons.length].focus()
  }
  }
  let matches=0
@@ -52,7 +52,7 @@ export function Picker({value,choose,config,close,settings}){
  if(!models.length)return null
  matches+=models.length
  return <section key={id+group.via}><div className="modelGroup"><b>{title}</b>
- {account&&<button title="Sign in or change account" onClick={()=>start(id)} disabled={group.status==='Install'}><LogIn/>{ready?'Account':group.status}</button>}
+ {account&&<button title="Sign in or change account" onClick={()=>start(id)} disabled={group.status==='Install'}><LogIn/>{ready?'Switch account':group.status}</button>}
  {!account&&catalog[id].env&&!ready&&<button onClick={()=>settings(id)}>{group.status}</button>}
  <small className={ready?'ready':''}>{ready?(group.source==='Presets'?'Signed in · presets':group.status):group.source==='Presets'?'Suggested':group.status}</small></div>
  {models.map(o=>{
@@ -66,7 +66,7 @@ export function Picker({value,choose,config,close,settings}){
  })}</section>
  })})}
  {!pending&&!matches&&<p>No matching models. Try another search or clear favorites.</p>}</div>
- <div className="modelHint">Select a model for this thread. Account availability and usage limits can change.</div></>}
+ <div className="modelHint">Choose a model or star it for quick access. Account availability and usage limits can change.</div></>}
  </section></div>,document.body)
 }
 export default function ModelButton({value,config,choose,settings,disabled}){

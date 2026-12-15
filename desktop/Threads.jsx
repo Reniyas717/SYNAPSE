@@ -24,6 +24,7 @@ export const fresh = (role = "builder") => ({
   pins: [],
   input: "",
   model: "",
+  ...JSON.parse(localStorage.studioChoice || "{}"),
 });
 const roles = [
   "builder",
@@ -67,7 +68,7 @@ export function Threads({
     if (scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight;
   }, [t?.messages, id, busy]);
   function create(role = "builder") {
-    const row = {...fresh(role),...JSON.parse(localStorage.studioChoice||"{}")};
+    const row = fresh(role);
     set((prev) => [row, ...prev]);
     pick(row.id);
     show(false);
@@ -157,7 +158,7 @@ export function Threads({
         <button title="New thread" onClick={() => create()}>
           <Plus />
         </button>
-        <button title="Provider settings" onClick={() => settings(provider)}>
+        <button title="Provider settings" onClick={() => settings()}>
           <SlidersHorizontal />
         </button>
       </div>
@@ -324,7 +325,7 @@ export function Threads({
           <button
             className="provider"
             title="Provider settings"
-            onClick={() => settings(provider)}
+            onClick={() => settings()}
           >
             <SlidersHorizontal />
           </button>
