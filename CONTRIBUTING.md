@@ -1,0 +1,2 @@
+# Contributing
+Use Node 22 and npm ci. Keep changes focused. Run npm test, npm run check and npm run build before submitting. Use demo fixtures for screenshots. Include edge cases when changing the judge. Document metric definitions and effects on existing saved attempts. Never commit environment files or student records.
