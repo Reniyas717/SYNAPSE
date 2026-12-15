@@ -5,7 +5,7 @@ for (const key of "cliList cliStart cliStop cliWrite cliResize arenaStage arenaT
 )) {
   api[key] = (...args) => ipcRenderer.invoke("studio:" + key, ...args);
 }
-for (const key of ["Native","Terminal", "Activity"]) {
+for (const key of ["Native", "Terminal", "Activity"]) {
   api["on" + key] = (fn) => {
     const receive = (_, value) => fn(value);
     ipcRenderer.on(key, receive);

@@ -1,7 +1,7 @@
-import catalog from './engine/catalog.cjs'
+import catalog from "./engine/catalog.cjs";
 import { useState } from "react";
 export default function Settings({ config, save, initial }) {
-  const [provider, pick] = useState(initial||config.provider);
+  const [provider, pick] = useState(initial || config.provider);
   return (
     <form
       className="settings"
@@ -12,7 +12,8 @@ export default function Settings({ config, save, initial }) {
     >
       <h2>Agent provider</h2>
       <p>
-        Choose a default for new threads. Native agent sessions use their own sign-in. Studio threads use API keys and may incur provider charges.
+        Choose a default for new threads. Native agent sessions use their own
+        sign-in. Studio threads use API keys and may incur provider charges.
       </p>
       <label>
         Provider
@@ -21,7 +22,11 @@ export default function Settings({ config, save, initial }) {
           value={provider}
           onChange={(e) => pick(e.target.value)}
         >
-          {Object.entries(catalog).map(([id,c])=><option key={id} value={id}>{c.name}</option>)}
+          {Object.entries(catalog).map(([id, c]) => (
+            <option key={id} value={id}>
+              {c.name}
+            </option>
+          ))}
         </select>
       </label>
       <label>
@@ -29,18 +34,36 @@ export default function Settings({ config, save, initial }) {
         <input
           name="model"
           key={provider}
-          defaultValue={config.models?.[provider]||''}
-          placeholder={catalog[provider].model||'Built-in rules'}
-          readOnly={provider==='local'}
+          defaultValue={config.models?.[provider] || ""}
+          placeholder={catalog[provider].model || "Built-in rules"}
+          readOnly={provider === "local"}
         />
       </label>
       {catalog[provider].env && (
         <div key={provider}>
-          <label>{catalog[provider].name} API key
-            <input type="password" name="apiKey" autoComplete="off" placeholder={config.keys?.[provider]?'Configured ? leave blank to keep':catalog[provider].env}/>
+          <label>
+            {catalog[provider].name} API key
+            <input
+              type="password"
+              name="apiKey"
+              autoComplete="off"
+              placeholder={
+                config.keys?.[provider]
+                  ? "Configured ? leave blank to keep"
+                  : catalog[provider].env
+              }
+            />
           </label>
-          <p>Keys are encrypted by the operating system. Attached files and conversation history are sent to the chosen provider.</p>
-          {config.keys?.[provider] && <label><input type="checkbox" name="forget"/> Forget saved key for {catalog[provider].name}</label>}
+          <p>
+            Keys are encrypted by the operating system. Attached files and
+            conversation history are sent to the chosen provider.
+          </p>
+          {config.keys?.[provider] && (
+            <label>
+              <input type="checkbox" name="forget" /> Forget saved key for{" "}
+              {catalog[provider].name}
+            </label>
+          )}
         </div>
       )}
       <details>

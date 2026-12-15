@@ -27,9 +27,12 @@ const action = (name, fn) =>
       throw Error("Untrusted frame");
     return fn(...args);
   });
-const native=require('./native.cjs').manager(data=>send('Native',data),!app.isPackaged&&process.argv.includes('--smoke'))
+const native = require("./native.cjs").manager(
+  (data) => send("Native", data),
+  !app.isPackaged && process.argv.includes("--smoke"),
+);
 function reset() {
- native.reset()
+  native.reset();
   terminal.stop();
   for (const job of jobs.values()) job.abort();
   jobs.clear();
@@ -54,11 +57,11 @@ function attach(root) {
   };
 }
 function bind() {
- action("cliList",native.available)
- action("cliStart",(...args)=>native.start(here().root,...args))
- action("cliStop",native.stop)
- action("cliWrite",native.write)
- action("cliResize",native.resize)
+  action("cliList", native.available);
+  action("cliStart", (...args) => native.start(here().root, ...args));
+  action("cliStop", native.stop);
+  action("cliWrite", native.write);
+  action("cliResize", native.resize);
   const providers = require("./providers.cjs")(db, safeStorage);
   action("recent", () => db.get("recent", []));
   action("open", async (recent) => {
@@ -105,46 +108,49 @@ function bind() {
   action("terminalResize", terminal.resize);
   action("terminalStop", terminal.stop);
   action("cancel", (id) => jobs.get(id)?.abort());
-  action("run", async ({ id, role, prompt, mode, files, history, model,provider }) => {
-    const p = here();
-    if (jobs.has(id)) throw Error("Thread is busy");
-    const controller = new AbortController();
-    jobs.set(id, controller);
-    try {
-      const config = providers.settings();
-      provider ??= config.provider
-      const apiKey=providers.key(provider)
-      const result = await run(
-        {
-          role,
-          prompt,
-          mode,
-          files,
-          history,
-          provider,
-          model: model || config.models[provider],
-          apiKey,
-          signal: controller.signal,
-        },
-        (text) => send("Activity", { id, text }),
-      );
-      controller.signal.throwIfAborted();
-      result.edits = result.edits.map(({ path: name, content }) => {
-        const full = p.resolve(name, true);
-        const original = files.find((f) => f.path === name);
-        if (!original && fs.existsSync(full))
-          throw Error("Attach " + name + " before proposing changes to it.");
-        return {
-          path: name,
-          before: original?.content ?? null,
-          after: content,
-        };
-      });
-      return result;
-    } finally {
-      jobs.delete(id);
-    }
-  });
+  action(
+    "run",
+    async ({ id, role, prompt, mode, files, history, model, provider }) => {
+      const p = here();
+      if (jobs.has(id)) throw Error("Thread is busy");
+      const controller = new AbortController();
+      jobs.set(id, controller);
+      try {
+        const config = providers.settings();
+        provider ??= config.provider;
+        const apiKey = providers.key(provider);
+        const result = await run(
+          {
+            role,
+            prompt,
+            mode,
+            files,
+            history,
+            provider,
+            model: model || config.models[provider],
+            apiKey,
+            signal: controller.signal,
+          },
+          (text) => send("Activity", { id, text }),
+        );
+        controller.signal.throwIfAborted();
+        result.edits = result.edits.map(({ path: name, content }) => {
+          const full = p.resolve(name, true);
+          const original = files.find((f) => f.path === name);
+          if (!original && fs.existsSync(full))
+            throw Error("Attach " + name + " before proposing changes to it.");
+          return {
+            path: name,
+            before: original?.content ?? null,
+            after: content,
+          };
+        });
+        return result;
+      } finally {
+        jobs.delete(id);
+      }
+    },
+  );
   action("preview", (address) => {
     const url = new URL(address);
     if (

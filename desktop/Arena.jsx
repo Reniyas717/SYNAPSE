@@ -1,4 +1,4 @@
-import catalog from './engine/catalog.cjs'
+import catalog from "./engine/catalog.cjs";
 import { useState } from "react";
 import { uid } from "./Threads";
 const api = window.studio;
@@ -12,10 +12,20 @@ export default function Arena({ active, config, mode, review, error, record }) {
     const form = new FormData(e.currentTarget);
     const list = ["a", "b"].map((key) => ({
       id: uid(),
-      provider:form.get(key+"Provider"),model: form.get(key),
+      provider: form.get(key + "Provider"),
+      model: form.get(key),
       started: Date.now(),
     }));
-    if(!confirm("Share "+active.path+" and this task with "+list.map(r=>catalog[r.provider].name).join(" and ")+"?"))return
+    if (
+      !confirm(
+        "Share " +
+          active.path +
+          " and this task with " +
+          list.map((r) => catalog[r.provider].name).join(" and ") +
+          "?",
+      )
+    )
+      return;
     set(list);
     wait(true);
     await Promise.all(
@@ -23,7 +33,8 @@ export default function Arena({ active, config, mode, review, error, record }) {
         try {
           const out = await api.run({
             id: r.id,
-            provider:r.provider,model: r.model,
+            provider: r.provider,
+            model: r.model,
             role: "builder",
             mode,
             prompt: form.get("task"),
@@ -71,15 +82,31 @@ export default function Arena({ active, config, mode, review, error, record }) {
     <>
       <h2>Agent Arena</h2>
       <p>
-        Compare two providers on {active.path}. Each test runs in a separate worktree. Review patches before applying them.
+        Compare two providers on {active.path}. Each test runs in a separate
+        worktree. Review patches before applying them.
       </p>
       <form onSubmit={compare}>
-        {["a","b"].map((key,i)=><label key={key}>Agent {i+1}
-        <select aria-label={"Provider "+(i+1)} name={key+"Provider"} defaultValue={config.provider==="local"?"groq":config.provider}>
-        {Object.entries(catalog).filter(([id])=>id!=="local").map(([id,c])=><option key={id} value={id}>{c.name}</option>)}
-        </select>
-        <input name={key} placeholder="Model ID or default"/>
-        </label>)}
+        {["a", "b"].map((key, i) => (
+          <label key={key}>
+            Agent {i + 1}
+            <select
+              aria-label={"Provider " + (i + 1)}
+              name={key + "Provider"}
+              defaultValue={
+                config.provider === "local" ? "groq" : config.provider
+              }
+            >
+              {Object.entries(catalog)
+                .filter(([id]) => id !== "local")
+                .map(([id, c]) => (
+                  <option key={id} value={id}>
+                    {c.name}
+                  </option>
+                ))}
+            </select>
+            <input name={key} placeholder="Model ID or default" />
+          </label>
+        ))}
         <textarea name="task" required placeholder="Describe the change" />
         <button
           className="primary"
@@ -91,7 +118,12 @@ export default function Arena({ active, config, mode, review, error, record }) {
       <div className="pair">
         {rows.map((r) => (
           <section key={r.id}>
-            <h3>{catalog[r.provider].name} / {r.model||config.models?.[r.provider]||catalog[r.provider].model}</h3>
+            <h3>
+              {catalog[r.provider].name} /{" "}
+              {r.model ||
+                config.models?.[r.provider] ||
+                catalog[r.provider].model}
+            </h3>
             <p>
               {r.elapsed != null
                 ? r.elapsed + " ms · " + r.edits.length + " files"

@@ -1,4 +1,4 @@
-import Native from './Native'
+import Native from "./Native";
 import { createRoot } from "react-dom/client";
 import { useRef, useEffect, useState } from "react";
 import "@fontsource-variable/geist";
@@ -34,8 +34,8 @@ window.MonacoEnvironment = {
 const api = window.studio;
 const views = { Files, Search, Git: GitBranch, History };
 function Studio() {
- const [native,showNative]=useState(false)
- const [preferred,prefer]=useState(null)
+  const [native, showNative] = useState(false);
+  const [preferred, prefer] = useState(null);
   const editor = useRef(),
     [project, choose] = useState(),
     [active, activate] = useState(null),
@@ -56,7 +56,9 @@ function Studio() {
     [diff, details] = useState(""),
     [ghost, challenge] = useState(null),
     [epoch, reset] = useState(0);
-  useEffect(()=>{if(!modal)prefer(null)},[modal])
+  useEffect(() => {
+    if (!modal) prefer(null);
+  }, [modal]);
   const error = (e) =>
     tell(
       (e.message || String(e)).replace(
@@ -394,30 +396,53 @@ function Studio() {
               onDecision={decide}
             />
           </section>
-          <div className={'agents'+(native?' wide':'')} hidden={!right || !!ghost}>
-            <div className="agentSwitcher"><button aria-pressed={!native} onClick={()=>{showNative(false);refresh()}}>Studio agents</button><button aria-pressed={native} onClick={()=>showNative(true)}>Native CLI</button></div>
-            <Native key={'native'+project.root+epoch} visible={native} refresh={refresh}/>
-            <div className="agentBody" hidden={native}>
-            <Threads
-              key={project.root}
-              {...{
-                items,
-                set,
-                id,
-                pick,
-                mode,
-                active,
-                config,
-                review,
-                record,
-                error,
-              }}
-              settings={p=>{prefer(p);display("settings")}}
-              command={(cmd) => {
-                details(cmd);
-                display("command");
-              }}
+          <div
+            className={"agents" + (native ? " wide" : "")}
+            hidden={!right || !!ghost}
+          >
+            <div className="agentSwitcher">
+              <button
+                aria-pressed={!native}
+                onClick={() => {
+                  showNative(false);
+                  refresh();
+                }}
+              >
+                Studio agents
+              </button>
+              <button aria-pressed={native} onClick={() => showNative(true)}>
+                Native CLI
+              </button>
+            </div>
+            <Native
+              key={"native" + project.root + epoch}
+              visible={native}
+              refresh={refresh}
             />
+            <div className="agentBody" hidden={native}>
+              <Threads
+                key={project.root}
+                {...{
+                  items,
+                  set,
+                  id,
+                  pick,
+                  mode,
+                  active,
+                  config,
+                  review,
+                  record,
+                  error,
+                }}
+                settings={(p) => {
+                  prefer(p);
+                  display("settings");
+                }}
+                command={(cmd) => {
+                  details(cmd);
+                  display("command");
+                }}
+              />
             </div>
           </div>
         </main>
@@ -427,9 +452,9 @@ function Studio() {
         <div className="spacer" />
         {ghost
           ? "Ghost mode"
-          : config.provider === "local"
-            ? "Offline tools"
-            : config.provider}
+          : native && project
+            ? "Native CLI"
+            : "Default: " + config.provider}
       </footer>
       {modal && (
         <div
@@ -460,7 +485,8 @@ function Studio() {
               />
             )}
             {modal === "settings" && (
-              <Settings initial={preferred}
+              <Settings
+                initial={preferred}
                 config={config}
                 save={async (values) => {
                   try {

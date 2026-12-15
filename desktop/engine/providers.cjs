@@ -4,7 +4,11 @@ const groqURL = "https://api.groq.com/openai/v1/chat/completions";
 const ollamaURL = "http://127.0.0.1:11434/api/chat";
 
 async function complete({ provider, apiKey, model, signal }, messages) {
-  if (['codex','claude','gemini'].includes(provider)) return require('./cloud.cjs').cloud({provider,apiKey,model,signal},messages)
+  if (["codex", "claude", "gemini"].includes(provider))
+    return require("./cloud.cjs").cloud(
+      { provider, apiKey, model, signal },
+      messages,
+    );
   const groq = provider === "groq";
   if (!groq && provider !== "ollama")
     throw Error("Choose Groq, Ollama, or local analysis.");

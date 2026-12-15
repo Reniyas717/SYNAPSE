@@ -70,27 +70,43 @@ module.exports = async ({ win, app, dialog }) => {
   await wait(
     'document.querySelector(".xterm-rows")?.textContent.includes("Shell closed")',
   );
-  const selectProvider = async id=> {
-   await js('(()=>{const s=document.querySelector(' + JSON.stringify('[aria-label="Thread provider"]') + ');s.value='+JSON.stringify(id)+';s.dispatchEvent(new Event("change",{bubbles:true}));return true})()')
-   await wait('document.querySelector(".threadStrip [aria-pressed=true]").textContent.includes('+JSON.stringify({codex:'Codex',gemini:'Gemini',claude:'Claude'}[id])+')')
+  const selectProvider = async (id) => {
+    await js(
+      "(()=>{const s=document.querySelector(" +
+        JSON.stringify('[aria-label="Thread provider"]') +
+        ");s.value=" +
+        JSON.stringify(id) +
+        ';s.dispatchEvent(new Event("change",{bubbles:true}));return true})()',
+    );
+    await wait(
+      'document.querySelector(".threadStrip [aria-pressed=true]").textContent.includes(' +
+        JSON.stringify(
+          { codex: "Codex", gemini: "Gemini", claude: "Claude" }[id],
+        ) +
+        ")",
+    );
+  };
+  await selectProvider("codex");
+  await click('[title="New thread"]');
+  await selectProvider("gemini");
+  await selectProvider("claude");
+  await click(".agentSwitcher button:last-child");
+  const available = await js("window.studio.cliList()");
+  for (const [name, installed] of Object.entries(available)) {
+    if (!installed) continue;
+    await click('input[value="' + name + '"]');
+    await click(".cliStart .primary");
+    await wait(
+      'document.querySelector(".cliConsole:not([hidden]) .xterm-rows")?.textContent.includes("Session ended")',
+    );
+    const result = await js(
+      'document.querySelector(".cliConsole:not([hidden]) .xterm-rows").textContent',
+    );
+    assert.match(result, /\d+\.\d+\.\d+/);
+    console.log("PASS native " + name + " version through Electron PTY");
+    await click('[title="New native session"]');
   }
-  await selectProvider('codex')
-  await click('[title="New thread"]')
-  await selectProvider('gemini')
-  await selectProvider('claude')
-  await click('.agentSwitcher button:last-child')
-  const available=await js('window.studio.cliList()')
-  for(const [name,installed] of Object.entries(available)){
-   if(!installed)continue
-   await click('input[value="'+name+'"]')
-   await click('.cliStart .primary')
-   await wait('document.querySelector(".cliConsole:not([hidden]) .xterm-rows")?.textContent.includes("Session ended")')
-   const result=await js('document.querySelector(".cliConsole:not([hidden]) .xterm-rows").textContent')
-   assert.match(result,/\d+\.\d+\.\d+/)
-   console.log('PASS native '+name+' version through Electron PTY')
-   await click('[title="New native session"]')
-  }
-  await click('.agentSwitcher button:first-child')
+  await click(".agentSwitcher button:first-child");
   await click('[aria-label="Study history"]');
   await wait('!!document.querySelector(".studioStudy")');
   console.log(
