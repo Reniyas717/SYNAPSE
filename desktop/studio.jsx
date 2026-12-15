@@ -27,9 +27,11 @@ function Studio(){
  useEffect(()=>{if(sessions)api.persist(project?.root,items,sessions)},[sessions,items,project])
  useEffect(()=>{if(notice){const t=setTimeout(()=>tell(''),6000);return ()=>clearTimeout(t)}},[notice])
  function clear(){focus(null);activate(null);review(null);shell(false);reset(n=>n+1);refresh()}
- async function openFolder(){
+ const [recent,recently]=useState([])
+ useEffect(()=>{api.recent().then(recently)},[project])
+ async function openFolder(recent){
  if(editor.current?.isDirty()&&!confirm('Discard unsaved edits and switch folders?'))return
- const next=await api.open()
+ const next=await api.open(typeof recent==='string'?recent:null)
  if(!next)return
  const rows=next.threads.length?next.threads:[fresh()]
  clear();choose(next);set(rows);pick(rows[0].id);select('Files');display('');challenge(null)
@@ -61,7 +63,7 @@ function Studio(){
  window.addEventListener('keydown',keys);window.addEventListener('beforeunload',leave)
  return ()=>{window.removeEventListener('keydown',keys);window.removeEventListener('beforeunload',leave)}
  })
- const actions={'Open folder':openFolder,'Provider settings':()=>display('settings'),'Study history':()=>display('study'),...(project?{'New file':()=>editor.current.openNew(),'Search project':()=>select('Search'),'Toggle terminal':()=>shell(!terminal),'Show checkpoints':()=>select('History'),'Open preview':()=>display('preview'),'New agent thread':()=>{const row=fresh();set([row,...items]);pick(row.id);chat(true)}}:{})}
+ const actions={'Open folder':openFolder,...Object.fromEntries(recent.map(path=>['Open '+path,()=>openFolder(path)])),'Provider settings':()=>display('settings'),'Study history':()=>display('study'),...(project?{'New file':()=>editor.current.openNew(),'Search project':()=>select('Search'),'Toggle terminal':()=>shell(!terminal),'Show checkpoints':()=>select('History'),'Open preview':()=>display('preview'),'New agent thread':()=>{const row=fresh();set([row,...items]);pick(row.id);chat(true)}}:{})}
  const icon=(Icon,name,fn,pressed)=><button title={name} aria-label={name} aria-pressed={pressed} onClick={fn}><Icon/></button>
  const [filter,query]=useState('')
  return <div className="app"><header className="top"><div className="logo"><svg width="24" height="24" viewBox="0 0 40 40"><path fill="var(--accent)" d="M1 18 16 3h23L24 18zm0 19 15-15h23L24 37z"/></svg>Synapse</div>
@@ -77,7 +79,8 @@ function Studio(){
  {!project?<main className="welcome"><div><svg viewBox="0 0 400 240" aria-hidden>{Array.from({length:32},(_,i)=><ellipse key={i} cx={200} cy={120} rx={165-i*2} ry={26+i*1.6} transform={'rotate('+(i*3-47)+' 200 120)'} stroke="currentColor" fill="none"/>)}</svg>
  <h1>Synapse Studio</h1><p>Open a trusted project to edit files, run a shell and work with agents.</p>
  <button className="primary" onClick={openFolder}><FolderOpen/>Open project <kbd>Ctrl O</kbd></button>
- <button onClick={()=>display('settings')}>Set up agents</button></div></main>:
+ <button onClick={()=>display('settings')}>Set up agents</button>
+ {!!recent.length&&<div className="recent"><h4>Recent projects</h4>{recent.slice(0,3).map(path=><button key={path} title={path} onClick={()=>openFolder(path)}><FolderOpen/>{path.split(/[\\/]/).pop()}</button>)}</div>}</div></main>:
  <main className="work"><nav>{Object.entries(views).map(([v,Icon])=><button key={v} title={v} aria-label={v} aria-pressed={v===view} onClick={()=>select(view===v?'':v)}><Icon/></button>)}</nav>
  {view&&<Sidebar key={project.root+view} {...{view,active,open,attach,version,error,refresh,review}} newFile={()=>editor.current.openNew()} branch={async(op,v)=>{if(editor.current.isDirty())throw Error('Save your work first');await api.git(op,v);clear()}} diff={async(op,v)=>{try{details(await api.git(op,v)||'No changes');display('diff')}catch(e){error(e)}}}/>}
  <section className="middle">{ghost&&<div className="banner">Solo practice · {ghost.concept} · Implement an example and check an edge case.</div>}

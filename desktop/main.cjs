@@ -12,12 +12,17 @@ const action=(name,fn)=>ipcMain.handle('studio:'+name,(event,...args)=>{
 })
 function reset(){terminal.stop();for(const job of jobs.values())job.abort();jobs.clear()}
 function attach(root){
- reset();workspace=project(root)
+ const next=project(root)
+ if(!fs.statSync(next.root).isDirectory())throw Error('This project folder is unavailable')
+ reset();workspace=next
+ db.set('recent',[next.root,...db.get('recent',[]).filter(f=>f!==next.root)].slice(0,8))
  return {root:workspace.root,name:path.basename(workspace.root),threads:db.get('threads:'+workspace.root,[])}
 }
 function bind(){
  const providers=require('./providers.cjs')(db,safeStorage)
- action('open',async()=>{
+ action('recent',()=>db.get('recent',[]))
+ action('open',async recent=>{
+ if(typeof recent==='string'&&db.get('recent',[]).includes(recent))return attach(recent)
  const {filePaths}=await dialog.showOpenDialog(win,{properties:['openDirectory'],title:'Select a trusted project folder'})
  return filePaths[0]?attach(filePaths[0]):null
  })
