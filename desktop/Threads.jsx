@@ -77,10 +77,11 @@ export function Threads({
     if (!prompt.trim() || busy[t.id]) return;
     if (
       info.env &&
-      t.consent !== provider + via &&
+      t.consent !== provider + via + (t.profile || "") &&
       !confirm(
         "Send this conversation and its attached source files to " +
           info.name +
+          (t.profile ? " (" + t.profile.slice(0, 8) + ")" : "") +
           "? This choice applies to this thread.",
       )
     )
@@ -93,7 +94,7 @@ export function Threads({
       .map(({ role, content }) => ({ role, content }));
     change({
       provider,
-      consent: provider + via,
+      consent: provider + via + (t.profile || ""),
       messages: [...t.messages, { role: "user", content: prompt }],
       input: "",
     });
@@ -115,6 +116,7 @@ export function Threads({
         provider,
         via,
         model: t.model,
+        profile: t.profile,
       });
       const message = {
         ...out,
@@ -221,6 +223,7 @@ export function Threads({
                 ? "Offline tools use local pattern checks. Connect a provider in settings for AI responses."
                 : "Only attached files and conversation history go to " +
                   info.name +
+                  (t.profile ? " (" + t.profile.slice(0, 8) + ")" : "") +
                   ". Save other tabs before attaching them."}
             </p>
             <button
@@ -346,7 +349,7 @@ export function Threads({
           )}
         </div>
         <ModelButton
-          value={{ provider, via, model: t.model }}
+          value={{ provider, via, model: t.model, profile: t.profile }}
           config={config}
           settings={settings}
           disabled={!!busy[t.id]}

@@ -72,6 +72,7 @@ function Studio() {
   const record = (s) => log((prev) => [s, ...(prev || [])].slice(0, 1000));
   useEffect(() => {
     api.settings().then(settings);
+    api.models("codex").catch(() => {});
     api.state().then(log);
     window.addEventListener("unhandledrejection", (e) => error(e.reason));
   }, []);

@@ -37,7 +37,13 @@ export default function Arena({
         "Share " +
           active.path +
           " and this task with " +
-          list.map((r) => catalog[r.provider].name).join(" and ") +
+          list
+            .map(
+              (r) =>
+                catalog[r.provider].name +
+                (r.profile ? " (" + r.profile.slice(0, 8) + ")" : ""),
+            )
+            .join(" and ") +
           "?",
       )
     )
@@ -51,6 +57,7 @@ export default function Arena({
             id: r.id,
             provider: r.provider,
             via: r.via,
+            profile: r.profile,
             model: r.model,
             role: "builder",
             mode,

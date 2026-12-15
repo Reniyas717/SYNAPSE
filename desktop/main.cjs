@@ -131,6 +131,7 @@ function bind() {
       history,
       model,
       provider,
+      profile,
       via,
     }) => {
       const p = here();
@@ -149,6 +150,7 @@ function bind() {
             files,
             history,
             provider,
+            profile,
             via,
             model: model || (via === "account" ? "" : config.models[provider]),
             apiKey,
