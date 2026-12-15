@@ -1,29 +1,104 @@
 .studioStudy {
-  color:var(--text);
-  font-size:13px;
-  line-height:1.5;
-  overflow:auto;
-  min-height:0;
-  max-height:72vh;
-  padding-inline:2px 8px;
-  scrollbar-color:var(--line) transparent;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow: auto;
+  min-height: 0;
+  max-height: 72vh;
+  padding-inline: 2px 8px;
+  scrollbar-color: var(--line) transparent;
 }
-.studioStudy section {padding:16px 0}
-.studioStudy section+section {border-top:1px solid var(--line)}
-.studioStudy h3 {font-size:15px; font-weight:600; letter-spacing:-.02em; margin:0 auto 0 0}
-.studioStudy h3 span {font-weight:400; font-size:12px; margin-left:8px;color:var(--muted)}
-.studioStudy p {color:var(--muted);margin:8px 0 12px;overflow-wrap:anywhere}
-.studioStudy table {width:100%; font-variant-numeric:tabular-nums; border-collapse:collapse}
-.studioStudy :is(th,td) {padding:4px 6px;text-align:right;}
-.studioStudy th {font-weight:500;color:var(--muted)}
-.studioStudy th:first-child {text-align:left;padding-left:0;text-transform:capitalize}
-.studioStudy td:last-child {font-family:var(--mono)}
-.studioStudy .studyRow {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.studioStudy .studyTopic {border-top:1px solid var(--line);padding:8px 0}
-.studioStudy .studyTopic strong {font-weight:500;overflow-wrap:anywhere;flex:1;min-width:115px;}
-.studioStudy :is(input,button) {display:inline-flex;align-items:center;gap:6px;background:var(--raised);border:1px solid var(--line);color:var(--text);padding:7px 10px;border-radius:6px;font:inherit;}
-.studioStudy input {background:var(--bg);flex:1;min-width:130px;}
-.studioStudy button:hover:not(:disabled),.studioStudy [aria-pressed=true] {color:var(--accent);border-color:var(--accent)}
-.studioStudy button:disabled {opacity:.55;cursor:default}
-.studioStudy :focus-visible {outline:2px solid var(--accent);outline-offset:1px}
-.studioStudy [role=status]:not(:empty) {margin:8px 0; color:var(--accent);overflow-wrap:anywhere}
+.studioStudy section {
+  padding: 16px 0;
+}
+.studioStudy section + section {
+  border-top: 1px solid var(--line);
+}
+.studioStudy h3 {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0 auto 0 0;
+}
+.studioStudy h3 span {
+  font-weight: 400;
+  font-size: 12px;
+  margin-left: 8px;
+  color: var(--muted);
+}
+.studioStudy p {
+  color: var(--muted);
+  margin: 8px 0 12px;
+  overflow-wrap: anywhere;
+}
+.studioStudy table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+}
+.studioStudy :is(th, td) {
+  padding: 4px 6px;
+  text-align: right;
+}
+.studioStudy th {
+  font-weight: 500;
+  color: var(--muted);
+}
+.studioStudy th:first-child {
+  text-align: left;
+  padding-left: 0;
+  text-transform: capitalize;
+}
+.studioStudy td:last-child {
+  font-family: var(--mono);
+}
+.studioStudy .studyRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.studioStudy .studyTopic {
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+}
+.studioStudy .studyTopic strong {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  flex: 1;
+  min-width: 115px;
+}
+.studioStudy :is(input, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  color: var(--text);
+  padding: 7px 10px;
+  border-radius: 6px;
+  font: inherit;
+}
+.studioStudy input {
+  background: var(--bg);
+  flex: 1;
+  min-width: 130px;
+}
+.studioStudy button:hover:not(:disabled),
+.studioStudy [aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.studioStudy button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.studioStudy :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.studioStudy [role="status"]:not(:empty) {
+  margin: 8px 0;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}

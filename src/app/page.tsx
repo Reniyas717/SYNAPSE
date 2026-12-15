@@ -173,7 +173,9 @@ export default function Home() {
               onPractice={(id) => start({ id, mode: "control" })}
             />
           )}
-          {view === "progress" && <StudioHistory key={student} student={student} />}
+          {view === "progress" && (
+            <StudioHistory key={student} student={student} />
+          )}
           {view === "roadmap" && <Coach token={token} sessions={sessions} />}
         </main>
       )}
