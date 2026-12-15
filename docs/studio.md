@@ -18,6 +18,8 @@ Click **Choose model** on the welcome screen to set the default for new threads.
 
 Studio checks installed clients for existing sign-ins. For a new account, click **Sign in**, follow the provider instructions, then choose **Done · refresh**. ChatGPT uses Codex, Claude uses Claude Code and Google uses Antigravity (agy). Install the relevant client on this computer first. For Google, follow the [Antigravity CLI setup](https://antigravity.google/docs/cli/). Sign-in stays with the client. No API key is required for these routes. Your plan determines access and usage limits.
 
+On Windows, Studio combines the default Codex login with connected Multi-Codex profiles. When a model appears in multiple profiles, use the account menu on its row before selecting the model. The thread remembers that profile. Switch default changes the standard Codex login only.
+
 Codex and Antigravity can list models for your account. Claude offers Sonnet, Opus and Haiku aliases. Suggested models and presets are unverified. Refresh after changing plans or accounts.
 
 ### Native CLI sessions
