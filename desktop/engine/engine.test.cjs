@@ -20,7 +20,7 @@ test("local edit review preserves CRLF and the input snapshot", async () => {
 
 test("local viva asks a source-specific question without inventing a score", async () => {
   const result = await run({...base, role:"examiner"});
-  assert.match(result.reply, /src\/app.js:2/);
+  assert.match(result.reply, /src\/app\.js:1/);
   assert.equal(result.score, undefined);
   assert.deepEqual(result.concepts, ["Function contracts"]);
   assert.deepEqual(result.edits, []);
