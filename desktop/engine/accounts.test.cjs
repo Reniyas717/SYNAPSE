@@ -101,3 +101,61 @@ test("an unavailable Codex profile never redirects to the default account", () =
     /profile unavailable/,
   );
 });
+
+const { codexQuota, googleQuota, usage } = require("./usage.cjs");
+test("Codex reports remaining quota and discards private account metadata", () => {
+  assert.deepEqual(
+    codexQuota({
+      accountId: "private",
+      rateLimits: {
+        planType: "team",
+        primary: { usedPercent: 97, windowDurationMins: 300, resetsAt: 123 },
+        secondary: { usedPercent: 0, windowDurationMins: 10080 },
+      },
+    }),
+    {
+      plan: "team",
+      windows: [
+        { label: "5h", remaining: 3, reset: 123000 },
+        { label: "Week", remaining: 100, reset: null },
+      ],
+    },
+  );
+  assert.deepEqual(codexQuota({}).windows, []);
+});
+test("Antigravity converts quota fractions and skips absent data", () => {
+  assert.deepEqual(
+    googleQuota({
+      command: {
+        data: {
+          groups: [
+            {
+              buckets: [
+                { window: "weekly", remaining_fraction: 0.65 },
+                { window: "five_hour" },
+              ],
+            },
+          ],
+        },
+      },
+    }).windows,
+    [{ label: "Week", remaining: 65, reset: null }],
+  );
+});
+test("quota failures stay isolated per account and refresh can retry", async () => {
+  let calls = 0;
+  const read = usage(async (name, id) => {
+    calls++;
+    if (id === "expired") throw Error();
+    return { plan: id, windows: [] };
+  });
+  const rows = await Promise.all(
+    ["one", "one", "two", "expired"].map((id) => read("codex", id)),
+  );
+  assert.equal(rows[3], null);
+  assert.equal(rows[2].plan, "two");
+  assert.equal(calls, 3);
+  await read("codex", "one", true);
+  assert.equal(calls, 4);
+  await assert.rejects(read("local"));
+});
