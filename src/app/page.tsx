@@ -6,6 +6,7 @@ import {cloud} from '../cloud'
 import {samples} from '../sample'
 import {Lab,type Attempt} from '../Lab'
 import {Library} from '../Library'
+import {Coach} from '../Coach'
 import Access from '../Access'
 import Insights from '../insights/Insights'
 const tabs=['practice','progress','roadmap','replay','research'] as const
@@ -47,6 +48,6 @@ export default function Home(){
  {!student?<button onClick={()=>show(true)}>Sign in</button>:!attempt&&<button aria-label="Sign out" onClick={()=>{if(student==='demo')user('');else void cloud?.auth.signOut()}}><LogOut/></button>}</div></header>
  {notice&&<p role="alert">{notice}</p>}
  {!student?<Access login={login} close={()=>show(false)} demo={()=>{show(false);user('demo')}}/>:attempt?<Lab attempt={attempt} student={student} token={token} save={save} exit={()=>start(undefined)}/>:<main className="wrap dashboard">
- {view==='practice'?<Library student={student} sessions={sessions} start={start}/>:<Insights sessions={sessions} demo={student==='demo'} view={view} onPractice={id=>start({id,mode:'control'})}/>}</main>}
+ {view==='practice'?<Library student={student} sessions={sessions} start={start}/>:<Insights sessions={sessions} demo={student==='demo'} view={view} onPractice={id=>start({id,mode:'control'})}/>}{view==='roadmap'&&<Coach token={token} sessions={sessions}/>}</main>}
  </>
 }
