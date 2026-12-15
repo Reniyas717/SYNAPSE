@@ -1,3 +1,4 @@
+import Usage from "./Usage";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -47,9 +48,11 @@ export function Picker({ value, choose, config, close, settings }) {
     JSON.parse(localStorage.starModels || "[]"),
   );
   const ref = useRef(null);
+  const [refreshed, mark] = useState({});
   const [picked, pick] = useState({});
   function load(refresh = false, only) {
     for (const id of only ? [only] : order) {
+      mark((prev) => ({ ...prev, [id]: refresh }));
       set((prev) => ({ ...prev, [id]: null }));
       api
         .models(id, refresh)
@@ -126,7 +129,10 @@ export function Picker({ value, choose, config, close, settings }) {
           <>
             <div className="modelHeader">
               <strong>Choose model</strong>
-              <button title="Refresh models" onClick={() => load(true)}>
+              <button
+                title="Refresh models and usage"
+                onClick={() => load(true)}
+              >
                 <RefreshCw />
               </button>
               <button title="Close models" onClick={close}>
@@ -225,6 +231,19 @@ export function Picker({ value, choose, config, close, settings }) {
                               : group.status}
                         </small>
                       </div>
+                      {ready && account && ["codex", "gemini"].includes(id) && (
+                        <Usage group={group} refresh={refreshed[id]} />
+                      )}
+                      {ready && account && id === "claude" && (
+                        <div className="usageNote">
+                          Existing Claude Code sign-in · Quota unavailable
+                        </div>
+                      )}
+                      {ready && group.via === "api" && catalog[id].env && (
+                        <div className="usageNote">
+                          Configured API key · Quota unavailable
+                        </div>
+                      )}
                       {models.map((o) => {
                         const key = identity(o),
                           pinned = stars.includes(key),
