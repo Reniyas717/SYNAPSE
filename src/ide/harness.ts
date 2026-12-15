@@ -39,7 +39,7 @@ export function evaluate(output: string, challenge: Challenge) {
   });
   if (report.length) report.unshift(`${count}/${report.length} tests passed`);
   return {
-    passed: count === report.length && results.length === count,
+    passed: count === challenge.tests.length && results.length === count,
     text: [logs, ...report].filter(Boolean).join("\n") || "Finished without output.",
   };
 }
