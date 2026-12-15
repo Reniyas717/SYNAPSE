@@ -1,0 +1,32 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+import os
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROME'),args=['--no-sandbox'])
+ page=b.new_page(viewport={'width':1380,'height':870})
+ page.set_default_timeout(25000)
+ page.on('pageerror',lambda e: print('ERROR',str(e)[:180]))
+ page.goto('http://localhost:3199',timeout=90000)
+ page.wait_for_timeout(1200)
+ def shot(name): page.screenshot(path='docs/'+name+'.png',timeout=30000)
+ def click(s): page.get_by_text(s,exact=True).first.click()
+ shot('home')
+ click('Next step');click('Next step')
+ assert page.get_by_text('Found at index',exact=False).is_visible()
+ click('Explore demo')
+ for t in ['progress','roadmap','research','replay','practice']:
+  page.locator('nav button').nth(['practice','progress','roadmap','replay','research'].index(t)).click();page.wait_for_timeout(350)
+  if t=='progress':shot('progress')
+ click('Binary search')
+ page.wait_for_timeout(4000)
+ print(page.locator('body').inner_text()[:950])
+ shot('editor')
+ click('Run tests')
+ page.wait_for_timeout(1500)
+ print(page.locator('body').inner_text()[-800:])
+ click('Finish session')
+ page.get_by_label('Toggle theme').click()
+ page.set_viewport_size({'width':390,'height':844})
+ shot('phone')
+ print('overflow',page.evaluate('document.documentElement.scrollWidth-innerWidth'))
+ b.close()
