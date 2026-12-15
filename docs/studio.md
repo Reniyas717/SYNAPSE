@@ -1,4 +1,4 @@
-﻿# Synapse Studio
+# Synapse Studio
 
 ## Run the Windows application
 Extract the entire portable archive. Keep the executable alongside its resources and start Synapse Studio.exe. The preview is unsigned. From source, install Node 22.12 or newer and Git, run npm ci, then npm run studio. The first build requires the Electron runtime download. Run npm run studio:package on x64 Windows to produce the application folder under desktop/release.
@@ -10,13 +10,28 @@ Extract the entire portable archive. Keep the executable alongside its resources
 4. Open the terminal with Ctrl and the backtick key. It runs a native shell under your account. Start your own dev server and open the globe icon to view a local HTTP URL.
 5. Start another thread with the plus button. Use Reviewer for a second opinion, Mentor for learning and Examiner for a project viva. The desktop viva uses text. The browser lab retains dictation and speech playback.
 
-## Model access
-Open Settings and choose Groq or Ollama. Groq uses an OS-encrypted API key and defaults to openai/gpt-oss-120b. Ollama expects a locally served model on port 11434 and defaults to qwen2.5-coder:7b. Override the model per thread. Requests use the selected source snapshots and prior conversation. Check for secrets before sharing. The researcher role works with project evidence and cannot browse.
+## Work with agents
 
-Use Build to request edits. Learn suppresses patches and command suggestions. Research requests an independent check. Ghost mode hides conversations during practice. It does not block other apps. Thread history, file versions, activity and drafts reside in the local profile. SQLite history is not encrypted. Use a private OS account.
+### Native CLI sessions
+Open a trusted folder and select **Native CLI** in the right pane. Pick Codex, Claude Code or Gemini CLI and press **Start session**. Leave the model field blank for the tool's default, or specify a model available on your account. Follow the tool's own login flow. Start more sessions with the plus button and use the tile button to view two or more sessions together.
 
-## Compare two models
-Open the repository root and a saved file, then select Agent Arena. Choose two model IDs on the same provider and enter a task. Inspect the proposed changes before running tests. Arena creates a detached worktree per test against a clean HEAD and runs node --test with a 30-second timeout. Tests run with your OS permissions. An isolated checkout does not sandbox code. Dependencies are not installed automatically. Inspect retained comparison directories using git worktree list. Use git worktree remove on a clean comparison directory when finished.
+These are real interactive processes. Each uses its own project trust, sign-in and command approvals. They share the working directory and can change files directly. Studio's attachment limits, Learn mode safeguards, checkpoint history and metrics apply only to Studio-managed actions. Switching to another tab leaves the process running. Stop sessions before changing projects, switching branches or starting Ghost practice.
+
+The portable archive relies on separately installed CLIs. This Windows setup checks PATH and the SynapseStudio/tools folder in LocalAppData. For another Windows machine with Node and npm, use PowerShell to install the tools in that folder.
+
+```powershell
+npm.cmd install --prefix "$env:LOCALAPPDATA/SynapseStudio/tools" @openai/codex @anthropic-ai/claude-code @google/gemini-cli
+```
+
+### Studio agents
+Open Settings to choose a default and store an API key for each cloud provider. The composer lets you override the provider and model ID per thread. The client supports OpenAI Responses for Codex, Anthropic Messages for Claude, Google Gemini, Groq and local Ollama. CLI sign-in does not populate these API keys. API usage can incur separate charges. Credentials are encrypted by the OS. Never paste secrets in chat.
+
+On the first request to a cloud provider, confirm the conversation and selected files may be shared. Changing providers can send earlier messages to the new provider. Start a fresh thread to keep conversations separate. Model responses can propose edits and commands for approval. The Researcher works with supplied project evidence and cannot browse.
+
+Use Build to request edits. Learn suppresses patches and command suggestions. Research requests an independent check. Ghost mode hides conversations during practice. It does not block other apps. SQLite keeps conversations and checkpoints in the local profile without encryption. Use a private OS account.
+
+## Agent Arena
+Open a saved file at a clean repository root. Select two providers and optional model IDs. Review the destination prompt and the proposed changes. Arena can run node --test in a detached Git worktree per patch with a 30-second timeout. Only trusted tests should run. Worktrees isolate changes but tests still have your OS permissions. Dependencies are not installed automatically. Inspect retained comparison directories with git worktree list.
 
 ## Transfer to the web dashboard
 Open Study history and export a JSON summary. In web Progress, import the summary. For optional sync, apply migrations 001 through 004, set the same project's Supabase URL and public client key in Studio Settings, then sign in with your web account and explicitly sync. Records include mode, request duration, day, edit count, number of concepts and optional score. They exclude chat text and source files. Authentication and remote models require configuration.
