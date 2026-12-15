@@ -58,7 +58,7 @@ function attach(root) {
 }
 function bind() {
   action("cliList", native.available);
- action("loginStart",(id,name,cols,rows)=>native.start(app.getPath("userData"),id,name,"",cols,rows,true));
+ action("loginStart",(id,name,cols,rows)=>native.start(fs.mkdtempSync(path.join(app.getPath("temp"),"synapse-signin-")),id,name,"",cols,rows,true));
   action("cliStart", (...args) => native.start(here().root, ...args));
   action("cliStop", native.stop);
   action("cliWrite", native.write);

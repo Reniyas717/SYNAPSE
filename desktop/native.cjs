@@ -3,7 +3,7 @@ const path = require("node:path"),
   os = require("node:os");
 const tools = ["codex", "claude", "gemini"];
 function locate(name, env = process.env) {
-  if (!tools.includes(name)) throw Error("Unknown CLI");
+  if (![...tools,"agy"].includes(name)) throw Error("Unknown CLI");
   const win = process.platform === "win32";
   const dirs = [
     ...(env.PATH || "").split(path.delimiter),
@@ -21,6 +21,7 @@ function locate(name, env = process.env) {
       .find((f) => fs.existsSync(f) && fs.statSync(f).isFile());
   const direct = binary(name);
   if (direct) return { file: direct, args: [] };
+  if(name==="agy")return null;
   for (const root of roots) {
     const vendor = path.join(
       root,
@@ -75,7 +76,7 @@ function manager(send, versionOnly = false) {
       if (running.has(id)) return;
       if (!/^[a-f0-9-]{36}$/.test(id) || running.size >= 8)
         throw Error("Use a fresh session or close an existing CLI.");
-      const spec = locate(name);
+      const spec = locate(login&&name==="gemini"?"agy":name);
       if (!spec) throw Error("Install " + name + " and reopen Studio.");
       if (model && !/^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,120}$/.test(model))
         throw Error("Enter a model ID without flags.");
@@ -100,7 +101,7 @@ function manager(send, versionOnly = false) {
         spec.file,
         [
           ...spec.args,
-          ...(versionOnly ? ["--version"] : login ? {codex:["login"],claude:["auth","login"],gemini:[]}[name] : model ? ["--model", model] : []),
+          ...(versionOnly ? ["--version"] : login ? {codex:["login"],claude:["auth","login"],gemini:["login"]}[name] : model ? ["--model", model] : []),
         ],
         {
           cwd,

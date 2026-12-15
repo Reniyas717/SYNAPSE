@@ -4,12 +4,12 @@ const catalog=require('./catalog.cjs')
 const presets={
  codex:['gpt-6.3-astra','gpt-6.2-sol','gpt-5.3-codex'],
  claude:['sonnet','opus','haiku'],
- gemini:['auto','gemini-3.5-flash','gemini-3.1-flash-lite','gemini-2.5-pro'],
+ gemini:['gemini-4-hydrogen-high','gemini-4-hydrogen-medium','gemini-4-hydrogen-low'],
  groq:['openai/gpt-oss-120b','openai/gpt-oss-20b'],
  ollama:[],local:['']
 }
 function parseGemini(output){
- return [...new Set([...output.matchAll(/^(auto|gemini-[\w.-]+)\s+\(/gm)].map(m=>m[1]))]
+ return [...new Set([...output.matchAll(/^(gemini-[\w.-]+)\s+/gm)].map(m=>m[1]))]
 }
 async function codexModels(){
  const send=(method,id,params)=>JSON.stringify({method,id,params})+'\n'
@@ -21,7 +21,7 @@ async function codexModels(){
  return models
 }
 async function account(name){
- if(!locate(name))return {status:'Install',models:presets[name]}
+ if(!locate(name==="gemini"?"agy":name))return {status:'Install',models:presets[name]}
  let ready=false,models=[]
  if(name==='codex'){
  const {code}=await invoke(name,['login','status'])
@@ -31,9 +31,9 @@ async function account(name){
  const {out}=await invoke(name,['auth','status','--json'])
  ready=JSON.parse(out).loggedIn===true
  }else{
- const {out,code,err}=await invoke(name,['--list-models'],{timeout:50000})
- models=parseGemini(out)
- ready=code===0&&models.length>0&&/cached credentials|logged in|authenticated/i.test(out+err)
+ const {out,code,err}=await invoke('agy',['models'],{timeout:50000})
+ models=parseGemini(out+'\n'+err)
+ ready=code===0&&models.length>0
  }
  return {status:ready?'Connected':'Sign in',models:models.length?models:presets[name],source:models.length?'Live':'Presets'}
 }
