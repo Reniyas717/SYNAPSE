@@ -33,7 +33,6 @@
     "typescript": "^5.9.3"
   },
   "devDependencies": {
-    "@electron/packager": "^18.4.4",
     "electron": "^45.7.0",
     "esbuild": "^0.28.2",
     "node-pty": "^1.1.0",
@@ -41,4 +40,3 @@
     "tsx": "^4.23.16"
   }
 }
-
