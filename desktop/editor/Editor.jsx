@@ -96,7 +96,14 @@ export default forwardRef(function Editor({file,proposal,onDecision,onActive,onS
  useImperativeHandle(ref,()=>({openNew,save,isDirty:path=>path?!!dirty(lookup(path)):docs.current.some(dirty),reload:f=>open(f,true)}))
  useEffect(()=>{
   function keys(e){
-   if((!e.ctrlKey&&!e.metaKey)||e.altKey||e.shiftKey||dialog.current?.open)return
+   if((!e.ctrlKey&&!e.metaKey)||e.altKey||dialog.current?.open)return
+   if(e.key==='Tab'&&docs.current.length&&!proposal){
+    e.preventDefault();e.stopPropagation()
+    const all=docs.current
+    activate(all[(all.indexOf(active)+(e.shiftKey?-1:1)+all.length)%all.length])
+    return
+   }
+   if(e.shiftKey)return
    const key=e.key.toLowerCase()
    if(!['s','n','w','`'].includes(key))return
    e.preventDefault();e.stopPropagation()
@@ -109,7 +116,7 @@ export default forwardRef(function Editor({file,proposal,onDecision,onActive,onS
   return ()=>window.removeEventListener('keydown',keys,true)
  })
  return <div className="se-root">
-  <dialog className="se-dialog" ref={dialog} onClose={()=>dialog.current.querySelector('form').reset()}>
+  <dialog className="se-dialog" ref={dialog} onClose={()=>{dialog.current.querySelector('form').reset();dialog.current.querySelector('input').setCustomValidity('')}}>
    <form onSubmit={create}>
     <h3>New file</h3>
     <label>Path from the project root<input name="filename" autoFocus required placeholder="src/example.js" onInput={e=>e.target.setCustomValidity('')}/></label>
