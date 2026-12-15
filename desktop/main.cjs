@@ -100,8 +100,9 @@ function bind() {
   action("git", (...args) => require("./git.cjs")(here().root, ...args));
   action("usage", require("./engine/usage.cjs").usage());
   action("models", require("./engine/models.cjs").directory(providers));
-  action("settings", providers.settings);
-  action("configure", providers.configure);
+  const withNames = (settings) => ({...settings,profileNames:require("./engine/profiles.cjs").profileNames()});
+  action("settings", () => withNames(providers.settings()));
+  action("configure", (values) => withNames(providers.configure(values)));
   action("cloud", () => ({
     url: providers.settings().url || process.env.NEXT_PUBLIC_SUPABASE_URL || "",
     key:
