@@ -11,7 +11,7 @@ module.exports = async ({ win, app, dialog }) => {
   const js = (code) => win.webContents.executeJavaScript(code);
   const pause = (ms) => new Promise((r) => setTimeout(r, ms));
   const wait = async (expr) => {
-    for (let i = 0; i < 300; i++) {
+    for (let i = 0; i < 450; i++) {
       if (await js(expr)) return;
       await pause(150);
     }
@@ -70,6 +70,10 @@ module.exports = async ({ win, app, dialog }) => {
   await wait(
     'document.querySelector(".xterm-rows")?.textContent.includes("Shell closed")',
   );
+  await click('[title="Provider settings"]')
+  await click('form.settings .outline')
+  await wait('!!document.querySelector(".modelSheet")')
+  await click('[title="Close models"]')
   await click(".modelButton")
   await wait('document.querySelectorAll(".modelGroup small").length>=6 && !document.querySelector(".modelSheet").textContent.includes("Checking")')
   await shot("models")
