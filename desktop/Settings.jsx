@@ -1,3 +1,4 @@
+import catalog from './engine/catalog.cjs'
 import { useState } from "react";
 export default function Settings({ config, save }) {
   const [provider, pick] = useState(config.provider);
@@ -11,8 +12,7 @@ export default function Settings({ config, save }) {
     >
       <h2>Agent provider</h2>
       <p>
-        Offline tools inspect code with built-in rules. Use Groq or a running
-        Ollama server for model-generated answers.
+        Choose a default for new threads. Native agent sessions use their own sign-in. Studio threads use API keys and may incur provider charges.
       </p>
       <label>
         Provider
@@ -21,9 +21,7 @@ export default function Settings({ config, save }) {
           value={provider}
           onChange={(e) => pick(e.target.value)}
         >
-          <option value="local">Offline tools</option>
-          <option value="groq">Groq</option>
-          <option value="ollama">Ollama · localhost</option>
+          {Object.entries(catalog).map(([id,c])=><option key={id} value={id}>{c.name}</option>)}
         </select>
       </label>
       <label>
@@ -31,39 +29,19 @@ export default function Settings({ config, save }) {
         <input
           name="model"
           key={provider}
-          defaultValue={provider === config.provider ? config.model : ""}
-          placeholder={
-            provider === "groq"
-              ? "openai/gpt-oss-120b"
-              : provider === "ollama"
-                ? "qwen2.5-coder:7b"
-                : "Built-in rules"
-          }
+          defaultValue={config.models?.[provider]||''}
+          placeholder={catalog[provider].model||'Built-in rules'}
+          readOnly={provider==='local'}
         />
       </label>
-      {provider === "groq" && (
-        <>
-          <label>
-            API key
-            <input
-              type="password"
-              autoComplete="off"
-              name="apiKey"
-              placeholder={
-                config.hasKey ? "Configured · leave blank to keep" : "Groq key"
-              }
-            />
+      {catalog[provider].env && (
+        <div key={provider}>
+          <label>{catalog[provider].name} API key
+            <input type="password" name="apiKey" autoComplete="off" placeholder={config.keys?.[provider]?'Configured ? leave blank to keep':catalog[provider].env}/>
           </label>
-          <p>
-            Groq receives your request, conversation history and attached source
-            files. Keys are encrypted by the operating system.
-          </p>
-          {config.hasKey && (
-            <label>
-              <input type="checkbox" name="forget" /> Forget saved key
-            </label>
-          )}
-        </>
+          <p>Keys are encrypted by the operating system. Attached files and conversation history are sent to the chosen provider.</p>
+          {config.keys?.[provider] && <label><input type="checkbox" name="forget"/> Forget saved key for {catalog[provider].name}</label>}
+        </div>
       )}
       <details>
         <summary>Optional web dashboard connection</summary>

@@ -98,13 +98,15 @@ function bind() {
   action("terminalResize", terminal.resize);
   action("terminalStop", terminal.stop);
   action("cancel", (id) => jobs.get(id)?.abort());
-  action("run", async ({ id, role, prompt, mode, files, history, model }) => {
+  action("run", async ({ id, role, prompt, mode, files, history, model,provider }) => {
     const p = here();
     if (jobs.has(id)) throw Error("Thread is busy");
     const controller = new AbortController();
     jobs.set(id, controller);
     try {
       const config = providers.settings();
+      provider ??= config.provider
+      const apiKey=providers.key(provider)
       const result = await run(
         {
           role,
@@ -112,9 +114,9 @@ function bind() {
           mode,
           files,
           history,
-          provider: config.provider,
-          model: model || config.model,
-          apiKey: config.provider === "groq" ? providers.key() : undefined,
+          provider,
+          model: model || config.models[provider],
+          apiKey,
           signal: controller.signal,
         },
         (text) => send("Activity", { id, text }),
