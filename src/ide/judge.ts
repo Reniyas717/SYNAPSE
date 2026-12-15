@@ -1,8 +1,10 @@
 const ids: Record<string, number> = { c: 50, cpp: 54, java: 62 };
-export const judge = process.env.NEXT_PUBLIC_JUDGE0_URL?.replace(/\/+$/, "");
+export const judge = process.env.NEXT_PUBLIC_JUDGE0_URL?.replace(/\/+$/, "") || "https://ce.judge0.com";
 
 export async function compiledRun(code: string, language: string, signal: AbortSignal): Promise<string> {
-  if (!judge) throw new Error("C, C++ and Java require a Judge0 CE endpoint. Set NEXT_PUBLIC_JUDGE0_URL and rebuild, or choose JavaScript, Python or TypeScript.");
+  if (!confirm("Send this source and its tests to " + judge + " for compilation? Remove any private data first.")) {
+    throw new Error("Compilation cancelled. No code was sent.");
+  }
   if (!ids[language]) throw new Error("Select an executable file.");
   const response = await fetch(judge + "/submissions?wait=false", {
     method: "POST", signal, headers: {"Content-Type": "application/json"},
