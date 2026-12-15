@@ -29,7 +29,7 @@ const pretty = (id) =>
         .replace(/^gemini-/, "Gemini ")
         .replace("-hydrogen", " Hydrogen")
         .replace(
-          /-(high|low|medium|xhigh|luna|astra|sol)$/i,
+          /-(high|low|medium|xhigh|luna|astra|sol|terra)$/i,
           (_, suffix) => " " + suffix[0].toUpperCase() + suffix.slice(1),
         )
         .replace(
@@ -47,6 +47,7 @@ export function Picker({ value, choose, config, close, settings }) {
     JSON.parse(localStorage.starModels || "[]"),
   );
   const ref = useRef(null);
+  const [picked, pick] = useState({});
   function load(refresh = false, only) {
     for (const id of only ? [only] : order) {
       set((prev) => ({ ...prev, [id]: null }));
@@ -74,7 +75,7 @@ export function Picker({ value, choose, config, close, settings }) {
       else close();
       return;
     }
-    if (login) return;
+    if (login || e.target.tagName === "SELECT") return;
     const buttons = [
       ...ref.current.querySelectorAll(".modelLine>button:first-child"),
     ];
@@ -164,7 +165,18 @@ export function Picker({ value, choose, config, close, settings }) {
                     ? names[id]
                     : catalog[id].name + (catalog[id].env ? " API" : "");
                   const models = group.models
-                    .map((model) => ({ model, provider: id, via: group.via }))
+                    .map((model) => {
+                      const routes = group.routes?.[model] || [];
+                      const preferred = picked[model] ?? value.profile ?? "";
+                      return {
+                        model,
+                        provider: id,
+                        via: group.via,
+                        profile: routes.includes(preferred)
+                          ? preferred
+                          : routes[0] || "",
+                      };
+                    })
                     .filter(
                       (o) =>
                         (!filter || stars.includes(identity(o))) &&
@@ -186,7 +198,16 @@ export function Picker({ value, choose, config, close, settings }) {
                             disabled={group.status === "Install"}
                           >
                             <LogIn />
-                            {ready ? "Switch account" : group.status}
+                            {group.routes &&
+                            Object.values(group.routes).some((ids) =>
+                              ids.some(Boolean),
+                            )
+                              ? group.defaultStatus === "Connected"
+                                ? "Switch default"
+                                : "Sign in to default"
+                              : ready
+                                ? "Switch account"
+                                : group.status}
                           </button>
                         )}
                         {!account && catalog[id].env && !ready && (
@@ -207,7 +228,10 @@ export function Picker({ value, choose, config, close, settings }) {
                       {models.map((o) => {
                         const key = identity(o),
                           pinned = stars.includes(key),
-                          selected = identity(value) === key;
+                          selected =
+                            identity(value) === key &&
+                            (value.profile || "") === o.profile;
+                        const routes = group.routes?.[o.model] || [];
                         return (
                           <div className="modelLine" key={key}>
                             <button
@@ -227,6 +251,25 @@ export function Picker({ value, choose, config, close, settings }) {
                               <span>{pretty(o.model)}</span>
                               {selected && <Check />}
                             </button>
+                            {routes.length > 1 ? (
+                              <select
+                                aria-label={"Account for " + o.model}
+                                value={o.profile}
+                                onChange={(e) =>
+                                  pick({ ...picked, [o.model]: e.target.value })
+                                }
+                              >
+                                {routes.map((id) => (
+                                  <option key={id} value={id}>
+                                    {id
+                                      ? "Profile " + id.slice(0, 8)
+                                      : "Default account"}
+                                  </option>
+                                ))}
+                              </select>
+                            ) : o.profile ? (
+                              <small>Profile {o.profile.slice(0, 8)}</small>
+                            ) : null}
                             <button
                               title={
                                 pinned ? "Remove favorite" : "Favorite model"
@@ -291,13 +334,14 @@ export default function ModelButton({
       >
         <span>
           {via === "account" ? names[provider] : catalog[provider].name}
+          {value.profile ? " · " + value.profile.slice(0, 8) : ""}
         </span>
         <b>{pretty(model)}</b>
         <ChevronDown />
       </button>
       {open && (
         <Picker
-          value={{ provider, via, model }}
+          value={{ provider, via, model, profile: value.profile }}
           config={config}
           choose={choose}
           settings={(p) => {

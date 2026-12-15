@@ -113,6 +113,17 @@
 .modelGroup small.ready {
   color: var(--accent);
 }
+.modelLine select,
+.modelLine small {
+  color: var(--muted);
+  font: 11px var(--mono);
+}
+.modelLine select {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 3px;
+}
 .modelLine {
   margin: 2px 13px;
 }
