@@ -1,3 +1,4 @@
+import {Picker} from './Models'
 import Native from "./Native";
 import { createRoot } from "react-dom/client";
 import { useRef, useEffect, useState } from "react";
@@ -34,6 +35,7 @@ window.MonacoEnvironment = {
 const api = window.studio;
 const views = { Files, Search, Git: GitBranch, History };
 function Studio() {
+  const [picking,openModels]=useState(false)
   const [native, showNative] = useState(false);
   const [preferred, prefer] = useState(null);
   const editor = useRef(),
@@ -107,7 +109,7 @@ function Studio() {
       return;
     const next = await api.open(typeof recent === "string" ? recent : null);
     if (!next) return;
-    const rows = next.threads.length ? next.threads : [fresh()];
+    const rows = next.threads.length ? next.threads : [{...fresh(),...JSON.parse(localStorage.studioChoice||"{}")}];
     clear();
     choose(next);
     set(rows);
@@ -227,7 +229,7 @@ function Studio() {
           "Show checkpoints": () => select("History"),
           "Open preview": () => display("preview"),
           "New agent thread": () => {
-            const row = fresh();
+            const row = {...fresh(),...JSON.parse(localStorage.studioChoice||"{}")};
             set([row, ...items]);
             pick(row.id);
             chat(true);
@@ -313,7 +315,7 @@ function Studio() {
               <FolderOpen />
               Open project <kbd>Ctrl O</kbd>
             </button>
-            <button onClick={() => display("settings")}>Set up agents</button>
+            <button onClick={() => openModels(true)}>Choose model</button>
             {!!recent.length && (
               <div className="recent">
                 <h4>Recent projects</h4>
@@ -456,6 +458,7 @@ function Studio() {
             ? "Native CLI"
             : "Default: " + config.provider}
       </footer>
+      {picking&&<Picker config={config} value={JSON.parse(localStorage.studioChoice||"{}")} close={()=>openModels(false)} settings={p=>{openModels(false);prefer(p);display("settings")}} choose={choice=>{localStorage.studioChoice=JSON.stringify(choice);tell("New threads will use "+(choice.model||"Offline tools"))}}/>}
       {modal && (
         <div
           className="overlay"

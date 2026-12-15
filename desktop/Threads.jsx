@@ -1,3 +1,4 @@
+import ModelButton from './Models'
 import catalog from "./engine/catalog.cjs";
 import Answer from "./Answer";
 import { useEffect, useRef, useState } from "react";
@@ -52,6 +53,7 @@ export function Threads({
   const scroll = useRef(null);
   const t = items.find((v) => v.id === id) || items[0];
   const provider = t?.provider || config.provider;
+  const via=t?.via||(provider==="local"?"local":"api")
   const info = catalog[provider];
   const patch = (key, fn) =>
     set((prev) => prev.map((v) => (v.id === key ? { ...v, ...fn(v) } : v)));
@@ -65,7 +67,7 @@ export function Threads({
     if (scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight;
   }, [t?.messages, id, busy]);
   function create(role = "builder") {
-    const row = fresh(role);
+    const row = {...fresh(role),...JSON.parse(localStorage.studioChoice||"{}")};
     set((prev) => [row, ...prev]);
     pick(row.id);
     show(false);
@@ -74,7 +76,7 @@ export function Threads({
     if (!prompt.trim() || busy[t.id]) return;
     if (
       info.env &&
-      t.consent !== provider &&
+      t.consent !== provider+via &&
       !confirm(
         "Send this conversation and its attached source files to " +
           info.name +
@@ -90,7 +92,7 @@ export function Threads({
       .map(({ role, content }) => ({ role, content }));
     change({
       provider,
-      consent: provider,
+      consent: provider+via,
       messages: [...t.messages, { role: "user", content: prompt }],
       input: "",
     });
@@ -110,14 +112,14 @@ export function Threads({
         files,
         history,
         provider,
-        model: t.model,
+        via,model: t.model,
       });
       const message = {
         ...out,
         role: "assistant",
         content: out.reply,
         sid,
-        agent: t.role + " / " + info.name,
+        agent: t.role + " / " + (t.model||info.name),
       };
       patch(t.id, (v) => ({ messages: [...v.messages, message] }));
       record({
@@ -341,36 +343,7 @@ export function Threads({
             </button>
           )}
         </div>
-        <div className="modelPick">
-          <select
-            aria-label="Thread provider"
-            disabled={!!busy[t.id]}
-            value={provider}
-            onChange={(e) =>
-              change({ provider: e.target.value, model: "", consent: null })
-            }
-          >
-            {Object.entries(catalog).map(([id, c]) => (
-              <option key={id} value={id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-          {provider !== "local" && (
-            <input
-              aria-label="Thread model"
-              disabled={!!busy[t.id]}
-              placeholder={config.models?.[provider] || info.model}
-              value={t.model}
-              onChange={(e) => change({ model: e.target.value })}
-            />
-          )}
-        </div>
-        {info.env && !config.keys?.[provider] && (
-          <button className="connect" onClick={() => settings(provider)}>
-            Connect {info.name} API
-          </button>
-        )}
+        <ModelButton value={{provider,via,model:t.model}} config={config} settings={settings} disabled={!!busy[t.id]} choose={choice=>change({...choice,consent:null})}/>
       </div>
     </section>
   );
