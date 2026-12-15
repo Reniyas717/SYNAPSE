@@ -12,19 +12,27 @@ Extract the entire portable archive. Keep the executable alongside its resources
 
 ## Work with agents
 
+### Choose a model
+
+Click **Choose model** on the welcome screen to set the default for new threads. In a project, click the model name under the composer to switch just that thread. Search across providers, star favorites or use the same picker on each side of Agent Arena.
+
+Studio checks installed clients for existing sign-ins. For a new account, click **Sign in**, follow the provider instructions, then choose **Done · refresh**. ChatGPT uses Codex, Claude uses Claude Code and Google uses Antigravity (agy). Install the relevant client on this computer first. For Google, follow the [Antigravity CLI setup](https://antigravity.google/docs/cli/). Sign-in stays with the client. No API key is required for these routes. Your plan determines access and usage limits.
+
+Codex and Antigravity can list models for your account. Claude offers Sonnet, Opus and Haiku aliases. Suggested models and presets are unverified. Refresh after changing plans or accounts.
+
 ### Native CLI sessions
-Open a trusted folder and select **Native CLI** in the right pane. Pick Codex, Claude Code or Gemini CLI and press **Start session**. Leave the model field blank for the tool's default, or specify a model available on your account. Follow the tool's own login flow. Start more sessions with the plus button and use the tile button to view two or more sessions together.
+Open a trusted folder and select **Native CLI** in the right pane. Pick Codex, Claude Code or Google / Gemini and press **Start session**. Leave the model field blank for the tool's default, or specify a model available on your account. Follow the tool's own login flow. Start more sessions with the plus button and use the tile button to view two or more sessions together.
 
 These are real interactive processes. Each uses its own project trust, sign-in and command approvals. They share the working directory and can change files directly. Studio's attachment limits, Learn mode safeguards, checkpoint history and metrics apply only to Studio-managed actions. Switching to another tab leaves the process running. Stop sessions before changing projects, switching branches or starting Ghost practice.
 
 The portable archive relies on separately installed CLIs. This Windows setup checks PATH and the SynapseStudio/tools folder in LocalAppData. For another Windows machine with Node and npm, use PowerShell to install the tools in that folder.
 
 ```powershell
-npm.cmd install --prefix "$env:LOCALAPPDATA/SynapseStudio/tools" @openai/codex @anthropic-ai/claude-code @google/gemini-cli
+npm.cmd install --prefix "$env:LOCALAPPDATA/SynapseStudio/tools" @openai/codex @anthropic-ai/claude-code
 ```
 
 ### Studio agents
-Open Settings to choose a default and store an API key for each cloud provider. The composer lets you override the provider and model ID per thread. The client supports OpenAI Responses for Codex, Anthropic Messages for Claude, Google Gemini, Groq and local Ollama. CLI sign-in does not populate these API keys. API usage can incur separate charges. Credentials are encrypted by the OS. Never paste secrets in chat.
+For optional API connections, open **Settings → Advanced API settings**. Studio supports OpenAI, Anthropic, Gemini, Groq and local Ollama. API usage can incur separate charges. The operating system encrypts stored keys. Never paste secrets in chat.
 
 On the first request to a cloud provider, confirm the conversation and selected files may be shared. Changing providers can send earlier messages to the new provider. Start a fresh thread to keep conversations separate. Model responses can propose edits and commands for approval. The Researcher works with supplied project evidence and cannot browse.
 

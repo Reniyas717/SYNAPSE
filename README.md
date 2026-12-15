@@ -6,7 +6,7 @@ A programming lab for a simple question. After the tests pass, can you explain y
 
 ## Desktop IDE
 
-Run **npm ci** and **npm run studio** with Node 22.12 or newer. Open a trusted local project, attach source files to a thread and inspect proposed changes in Monaco. Run Codex, Claude Code and Gemini CLI in tiled terminals, or choose a provider per Studio thread for reviewed edits. Groq, Ollama and offline checks remain available. The native terminal, Git panel and SQLite history stay on the desktop.
+Run **npm ci** and **npm run studio** with Node 22.12 or newer. Open a trusted local project, attach source files to a thread and inspect proposed changes in Monaco. Open **Choose model** to browse ChatGPT / Codex, Claude Code and Google / Antigravity accounts together. Sign in, star models and switch per thread or compare two in Agent Arena. See [Studio setup](docs/studio.md). Groq, Ollama and offline checks remain available. The native terminal, Git panel and SQLite history stay on the desktop.
 
 [Desktop setup, controls and model configuration](docs/studio.md) ? [Architecture](docs/architecture.md)
 
