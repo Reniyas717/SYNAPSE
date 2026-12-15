@@ -81,7 +81,11 @@ export function Threads({
       !confirm(
         "Send this conversation and its attached source files to " +
           info.name +
-          (t.profile ? " (" + t.profile.slice(0, 8) + ")" : "") +
+          (t.profile
+            ? " (" +
+              (config.profileNames?.[t.profile] || "Account unavailable") +
+              ")"
+            : "") +
           "? This choice applies to this thread.",
       )
     )
@@ -223,7 +227,12 @@ export function Threads({
                 ? "Offline tools use local pattern checks. Connect a provider in settings for AI responses."
                 : "Only attached files and conversation history go to " +
                   info.name +
-                  (t.profile ? " (" + t.profile.slice(0, 8) + ")" : "") +
+                  (t.profile
+                    ? " (" +
+                      (config.profileNames?.[t.profile] ||
+                        "Account unavailable") +
+                      ")"
+                    : "") +
                   ". Save other tabs before attaching them."}
             </p>
             <button

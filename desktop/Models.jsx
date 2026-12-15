@@ -232,7 +232,11 @@ export function Picker({ value, choose, config, close, settings }) {
                         </small>
                       </div>
                       {ready && account && ["codex", "gemini"].includes(id) && (
-                        <Usage group={group} refresh={refreshed[id]} />
+                        <Usage
+                          names={config.profileNames}
+                          group={group}
+                          refresh={refreshed[id]}
+                        />
                       )}
                       {ready && account && id === "claude" && (
                         <div className="usageNote">
@@ -281,13 +285,17 @@ export function Picker({ value, choose, config, close, settings }) {
                                 {routes.map((id) => (
                                   <option key={id} value={id}>
                                     {id
-                                      ? "Profile " + id.slice(0, 8)
+                                      ? config.profileNames?.[id] ||
+                                        "Unnamed account"
                                       : "Default account"}
                                   </option>
                                 ))}
                               </select>
                             ) : o.profile ? (
-                              <small>Profile {o.profile.slice(0, 8)}</small>
+                              <small>
+                                {config.profileNames?.[o.profile] ||
+                                  "Unnamed account"}
+                              </small>
                             ) : null}
                             <button
                               title={
@@ -353,7 +361,10 @@ export default function ModelButton({
       >
         <span>
           {via === "account" ? names[provider] : catalog[provider].name}
-          {value.profile ? " · " + value.profile.slice(0, 8) : ""}
+          {value.profile
+            ? " · " +
+              (config.profileNames?.[value.profile] || "Account unavailable")
+            : ""}
         </span>
         <b>{pretty(model)}</b>
         <ChevronDown />

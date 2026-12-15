@@ -48,12 +48,10 @@ export default function Recall({ sessions, onGhost }) {
           ? "In Ghost mode, recreate one example unaided. Explain why it works and test an edge case. Mark your own review below. A later session can reopen a topic."
           : "Topics from agent responses will appear here. Start a Ghost session to practise without agents."}
       </p>
-      {topics.length === 0 && (
-        <button onClick={() => onGhost()}>
-          <Ghost size={15} />
-          Start Ghost mode
-        </button>
-      )}
+      <button onClick={() => onGhost()}>
+        <Ghost size={15} />
+        Start Ghost mode
+      </button>
       {(showAll ? topics : topics.slice(0, 5)).map((topic) => (
         <div key={topic.key} className="studyRow studyTopic">
           <strong>{topic.label}</strong>

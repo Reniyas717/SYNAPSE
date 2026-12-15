@@ -5,7 +5,7 @@ const date = new Intl.DateTimeFormat(undefined, {
   hour: "numeric",
   minute: "2-digit",
 });
-function Account({ provider, profile, refresh }) {
+function Account({ provider, profile, names, refresh }) {
   const [data, set] = useState();
   useEffect(() => {
     let active = true;
@@ -25,12 +25,12 @@ function Account({ provider, profile, refresh }) {
       active = false;
       clearInterval(timer);
     };
-  }, [provider, profile, refresh]);
+  }, [provider, profile, names, refresh]);
   const source =
     provider === "gemini"
       ? "Antigravity"
       : profile
-        ? "Multi-Codex " + profile.slice(0, 8)
+        ? names?.[profile] || "Unnamed account"
         : "Default Codex";
   return (
     <div className="usageRow">
@@ -63,7 +63,7 @@ function Account({ provider, profile, refresh }) {
     </div>
   );
 }
-export default function Usage({ group, refresh }) {
+export default function Usage({ group, names, refresh }) {
   const profiles = group.routes
     ? [...new Set(Object.values(group.routes).flat())].sort()
     : [""];
@@ -75,6 +75,7 @@ export default function Usage({ group, refresh }) {
           key={p}
           provider={group.provider}
           profile={p}
+          names={names}
           refresh={refresh}
         />
       ))}

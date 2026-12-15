@@ -97,6 +97,18 @@ module.exports = async ({ win, app, dialog }) => {
     const profile = await js(
       `document.querySelector('${selector}').parentElement.querySelector("select")?.value`,
     );
+    const labels = require("./engine/profiles.cjs").profileNames();
+    const usage = await js('document.querySelector(".modelSheet").textContent');
+    const options = await js(
+      `Array.from(document.querySelector('${selector}').parentElement.querySelectorAll("option"),o=>[o.value,o.text])`,
+    );
+    for (const [id, label] of options) {
+      if (!id) continue;
+      assert.equal(label, labels[id]);
+      assert.ok(usage.includes(label));
+      assert.ok(!usage.includes(id.slice(0, 8)));
+    }
+    console.log("Checked profile options", options.length);
     await click(selector);
     await wait(
       'document.querySelector(".modelButton").textContent.includes("GPT-6.3 Astra")',
@@ -105,7 +117,7 @@ module.exports = async ({ win, app, dialog }) => {
       assert.ok(
         (
           await js('document.querySelector(".modelButton").textContent')
-        ).includes(profile.slice(0, 8)),
+        ).includes(require("./engine/profiles.cjs").profileNames()[profile]),
       );
     await click(".modelButton");
     await wait(
@@ -148,5 +160,18 @@ module.exports = async ({ win, app, dialog }) => {
   console.log(
     "PASS real desktop editor, diff, file write, checkpoint restore, PTY, study view",
   );
+  await js(
+    `Array.from(document.querySelectorAll("button")).find(b=>b.textContent.includes("Start Ghost mode")).click()`,
+  );
+  await wait(
+    'document.body.innerText.includes("End solo practice") && !document.querySelector(".composer")?.offsetWidth',
+  );
+  await js(
+    `Array.from(document.querySelectorAll("button")).find(b=>b.textContent.includes("End solo practice")).click()`,
+  );
+  await wait(
+    'Array.from(document.querySelectorAll(".studioStudy tr")).some(r=>r.cells[0].textContent==="ghost" && r.cells[1].textContent==="1")',
+  );
+  console.log("PASS Ghost hides composer and records solo session");
   app.exit(0);
 };

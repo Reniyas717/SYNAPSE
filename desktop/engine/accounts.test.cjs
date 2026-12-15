@@ -159,3 +159,27 @@ test("quota failures stay isolated per account and refresh can retry", async () 
   assert.equal(calls, 4);
   await assert.rejects(read("local"));
 });
+test("saved profile labels handle duplicates and missing metadata without exposing IDs", (t) => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const { profileNames } = require("./profiles.cjs");
+  const dir = fs.mkdtempSync(
+    path.join(require("node:os").tmpdir(), "studio-labels-"),
+  );
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const root = path.join(dir, "multi-codex");
+  const ids = [1, 2, 3].map((n) => n + "0000000-0000-0000-0000-000000000000");
+  for (const id of ids)
+    fs.mkdirSync(path.join(root, "profiles", id, "codex-home"), {
+      recursive: true,
+    });
+  fs.writeFileSync(
+    path.join(root, "profiles.json"),
+    JSON.stringify(ids.slice(0, 2).map((id) => ({ id, name: " Sam " }))),
+  );
+  assert.deepEqual(Object.values(profileNames(dir)), [
+    "Sam",
+    "Sam (2)",
+    "Account 3",
+  ]);
+});

@@ -100,7 +100,10 @@ function bind() {
   action("git", (...args) => require("./git.cjs")(here().root, ...args));
   action("usage", require("./engine/usage.cjs").usage());
   action("models", require("./engine/models.cjs").directory(providers));
-  const withNames = (settings) => ({...settings,profileNames:require("./engine/profiles.cjs").profileNames()});
+  const withNames = (settings) => ({
+    ...settings,
+    profileNames: require("./engine/profiles.cjs").profileNames(),
+  });
   action("settings", () => withNames(providers.settings()));
   action("configure", (values) => withNames(providers.configure(values)));
   action("cloud", () => ({

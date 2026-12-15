@@ -41,7 +41,12 @@ export default function Arena({
             .map(
               (r) =>
                 catalog[r.provider].name +
-                (r.profile ? " (" + r.profile.slice(0, 8) + ")" : ""),
+                (r.profile
+                  ? " (" +
+                    (config.profileNames?.[r.profile] ||
+                      "Account unavailable") +
+                    ")"
+                  : ""),
             )
             .join(" and ") +
           "?",
