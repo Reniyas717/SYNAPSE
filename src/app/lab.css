@@ -1,0 +1,18 @@
+.dashboard{padding:42px 0}
+.heading h1{font-size:clamp(32px,4vw,56px);letter-spacing:-.055em;margin:8px 0;font-weight:560}
+.heading select{margin-left:8px}
+.list{margin:32px 0;border-top:1px solid var(--line)}
+.list button{width:100%;text-align:left;display:grid;grid-template-columns:55px 1fr 24% 25px;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:21px 12px}
+.list button:hover{background:var(--panel)}
+.list strong{font-size:20px;font-weight:550;letter-spacing:-.5px}
+.list span{color:var(--muted)}
+.extras{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.extras h2{margin:10px 0;font-weight:550}
+.race{flex-wrap:wrap}
+.race input{flex:auto;min-width:0}
+.race code{overflow-wrap:anywhere}
+.toolbar{padding:10px 2%;min-height:62px}
+.toolbar small{margin-right:auto}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,26vw,440px);height:calc(100dvh - 136px);min-height:550px;border-top:1px solid var(--line)}
+.lab>div{min-height:0;min-width:0}
+@media(max-width:950px){.lab{display:block;height:auto}.lab>div{height:80dvh;min-height:590px}.heading,.toolbar{flex-wrap:wrap}.extras{display:block}.extras section{margin-bottom:30px}.list button{grid-template-columns:26px 1fr 24px}.list span{display:none}.list strong{font-size:17px}}
