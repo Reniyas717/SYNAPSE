@@ -12,20 +12,27 @@ function environment(profile) {
       )
     )
       delete env[k];
-  if(profile) env.CODEX_HOME=require("./profiles.cjs").profileHome(profile);
+  if (profile) env.CODEX_HOME = require("./profiles.cjs").profileHome(profile);
   return env;
 }
 function invoke(
   name,
   args,
-  { profile, input = "", cwd = os.tmpdir(), signal, timeout = 25000, onLine } = {},
+  {
+    profile,
+    input = "",
+    cwd = os.tmpdir(),
+    signal,
+    timeout = 25000,
+    onLine,
+  } = {},
 ) {
   const spec = locate(name);
   if (!spec) throw Error("Install " + name + " to use this account.");
   signal?.throwIfAborted();
   return new Promise((resolve, reject) => {
     const child = spawn(spec.file, [...spec.args, ...args], {
-      env: environment(name==="codex" ? profile : undefined),
+      env: environment(name === "codex" ? profile : undefined),
       cwd,
       windowsHide: true,
       stdio: "pipe",
