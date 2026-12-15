@@ -32,3 +32,13 @@ The workflow comes from Chris Lopes’s seminar report *AI-Powered Programming: 
 ## Development
 
 Next.js, TypeScript, Monaco, WebContainers, Supabase and Groq. See [contributing](CONTRIBUTING.md) and [release notes](CHANGELOG.md).
+
+## Inside the lab
+
+![Synapse landing screen](docs/screens/home.png)
+
+![Binary search in the editor](docs/screens/editor.png)
+
+![Demo study history](docs/screens/progress.png)
+
+[Mobile practice view](docs/screens/phone.png)
