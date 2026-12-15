@@ -3,10 +3,15 @@ import { createClient } from "@supabase/supabase-js";
 import { CloudUpload, LogOut } from "lucide-react";
 import { summaries } from "../../src/desktop/metrics";
 
-let client;
+let client, connected;
 async function connect() {
   const { url, key } = await window.studio.cloud();
   if (!url || !key) return null;
+  if (connected !== url + key) {
+    client?.auth.stopAutoRefresh();
+    client = null;
+    connected = url + key;
+  }
   client ??= createClient(url, key, {
     auth: { detectSessionInUrl: false, persistSession: true },
   });

@@ -80,8 +80,11 @@ function bind() {
   action("settings", providers.settings);
   action("configure", providers.configure);
   action("cloud", () => ({
-    url: process.env.NEXT_PUBLIC_SUPABASE_URL || "",
-    key: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "",
+    url: providers.settings().url || process.env.NEXT_PUBLIC_SUPABASE_URL || "",
+    key:
+      providers.settings().publicKey ||
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+      "",
   }));
   action("state", () => db.get("sessions", []));
   action("persist", (root, threads, sessions) => {

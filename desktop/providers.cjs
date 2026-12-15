@@ -9,9 +9,32 @@ module.exports = (db, safeStorage) => {
       ? safeStorage.decryptString(Buffer.from(encoded, "base64"))
       : process.env.GROQ_API_KEY;
   };
-  function configure({ provider, model, apiKey, forget }) {
+  function configure({
+    provider,
+    model,
+    apiKey,
+    forget,
+    url = "",
+    publicKey = "",
+  }) {
     if (!["local", "groq", "ollama"].includes(provider))
       throw Error("Unknown provider");
+    url = url.trim().replace(/\/$/, "");
+    publicKey = publicKey.trim();
+    if (url || publicKey) {
+      if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url) || !publicKey)
+        throw Error("Supply both a Supabase project URL and its public key.");
+      if (!publicKey.startsWith("sb_publishable_")) {
+        let role;
+        try {
+          role = JSON.parse(
+            Buffer.from(publicKey.split(".")[1], "base64url"),
+          ).role;
+        } catch {}
+        if (role !== "anon")
+          throw Error("Only publishable or anonymous client keys are allowed.");
+      }
+    }
     if (forget) db.set("secret", null);
     else if (apiKey?.trim()) {
       if (
@@ -24,7 +47,7 @@ module.exports = (db, safeStorage) => {
         safeStorage.encryptString(apiKey.trim()).toString("base64"),
       );
     }
-    db.set("settings", { provider, model: model.trim() });
+    db.set("settings", { provider, model: model.trim(), url, publicKey });
     return settings();
   }
   return { settings, key, configure };

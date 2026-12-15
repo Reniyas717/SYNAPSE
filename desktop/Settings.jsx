@@ -65,6 +65,31 @@ export default function Settings({ config, save }) {
           )}
         </>
       )}
+      <details>
+        <summary>Optional web dashboard connection</summary>
+        <p>
+          Use your web project's public Supabase settings. Sync only runs when
+          requested.
+        </p>
+        <label>
+          Project URL
+          <input
+            type="url"
+            name="url"
+            defaultValue={config.url}
+            placeholder="https://project.supabase.co"
+          />
+        </label>
+        <label>
+          Publishable key
+          <input
+            name="publicKey"
+            defaultValue={config.publicKey}
+            placeholder="sb_publishable_?"
+          />
+        </label>
+      </details>
+      <br />
       <button className="primary">Save settings</button>
     </form>
   );
