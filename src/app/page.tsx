@@ -8,6 +8,7 @@ import { Lab, type Attempt } from "../Lab";
 import { Library } from "../Library";
 import { Coach } from "../Coach";
 import Access from "../Access";
+import StudioHistory from "../desktop/StudioHistory";
 import Insights from "../insights/Insights";
 const tabs = ["practice", "progress", "roadmap", "replay", "research"] as const;
 export default function Home() {
@@ -172,6 +173,7 @@ export default function Home() {
               onPractice={(id) => start({ id, mode: "control" })}
             />
           )}
+          {view === "progress" && <StudioHistory key={student} student={student} />}
           {view === "roadmap" && <Coach token={token} sessions={sessions} />}
         </main>
       )}
