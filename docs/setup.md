@@ -18,6 +18,7 @@ Monaco assets, Pyodide and the TypeScript transpiler require network access. For
 
 ## Verification
 Run npm test, npm run check and npm run build. Run npm start after building. Docker users can build with docker build -t synapse . and run docker run --rm -p 3000:3000 synapse for the demo. Provide public build arguments for cloud features and inject the private Groq key only at runtime.
+
 ## GitHub Actions builds
 
 Open [Verify](https://github.com/Reniyas717/SYNAPSE/actions/workflows/verify.yml) and select a successful run. Pushes and pull requests start builds automatically. Use **Run workflow** to build a branch manually. Sign in to GitHub to download the artifacts within 14 days.

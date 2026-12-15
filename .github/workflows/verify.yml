@@ -13,10 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -35,7 +35,7 @@ jobs:
           trap 'docker logs lab' EXIT
           curl --retry 12 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:3199 > /dev/null
           CHROME=$(which google-chrome) python tests/browser.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: lab-screens
@@ -43,7 +43,7 @@ jobs:
           retention-days: 7
       - name: Export tested image
         run: docker save synapse-lab:${{ github.sha }} -o synapse-lab.tar
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: synapse-lab-linux-x64
           path: synapse-lab.tar
@@ -55,10 +55,10 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -66,14 +66,14 @@ jobs:
       - run: npm run studio:test
       - run: npm run studio:smoke
         timeout-minutes: 6
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: studio-screens
           path: desktop/dist/*.png
           retention-days: 7
       - run: npm run studio:package
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: synapse-studio-windows-x64
           path: desktop/release/
