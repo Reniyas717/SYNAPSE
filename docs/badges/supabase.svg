@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="164" height="31" viewBox="0 0 164 31" role="img" aria-label="Supabase Cloud">
+  <rect width="164" height="31" rx="5" fill="#202630"/>
+  <path fill="#70e1ad" d="M104 0h55q5 0 5 5v21q0 5-5 5H104Z"/>
+  <svg x="7" y="5" width="21" height="21" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="#66bb6a" d="M29.92 12H16V2.85a1 1 0 0 0-1.78-.624L1.3 18.376A1 1 0 0 0 2.08 20H16v9.15a1 1 0 0 0 1.78.624l12.92-16.15A1 1 0 0 0 29.92 12"/></svg>
+  <g font-family="Verdana,DejaVu Sans,sans-serif" font-size="11" font-weight="bold" text-anchor="middle">
+    <text x="63" y="19.5" fill="#fff">SUPABASE</text>
+    <text x="134" y="19.5" fill="#151921">CLOUD</text>
+  </g>
+</svg>

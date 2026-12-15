@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="31" viewBox="0 0 140 31" role="img" aria-label="Groq Mentor">
+  <rect width="140" height="31" rx="5" fill="#202630"/>
+  <path fill="#ffae79" d="M72 0h63q5 0 5 5v21q0 5-5 5H72Z"/>
+  <svg x="7" y="6" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ffae79" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20v2"></path><path d="M12 2v2"></path><path d="M17 20v2"></path><path d="M17 2v2"></path><path d="M2 12h2"></path><path d="M2 17h2"></path><path d="M2 7h2"></path><path d="M20 12h2"></path><path d="M20 17h2"></path><path d="M20 7h2"></path><path d="M7 20v2"></path><path d="M7 2v2"></path><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="8" y="8" width="8" height="8" rx="1"></rect></svg>
+  <g font-family="Verdana,DejaVu Sans,sans-serif" font-size="11" font-weight="bold" text-anchor="middle">
+    <text x="47" y="19.5" fill="#fff">GROQ</text>
+    <text x="106" y="19.5" fill="#151921">MENTOR</text>
+  </g>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="132" height="31" viewBox="0 0 132 31" role="img" aria-label="Next.js 16">
+  <rect width="132" height="31" rx="5" fill="#202630"/>
+  <path fill="#e9eef3" d="M96 0h31q5 0 5 5v21q0 5-5 5H96Z"/>
+  <svg x="7" y="5" width="21" height="21" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="#cfd8dc" d="M16 2a14 14 0 1 0 5.816 26.723L12 14v9a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h2.434a1 1 0 0 1 .857.486l11.491 19.15A14 14 0 0 0 16 2m8 16h-4V9a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1Z"/></svg>
+  <g font-family="Verdana,DejaVu Sans,sans-serif" font-size="11" font-weight="bold" text-anchor="middle">
+    <text x="59" y="19.5" fill="#fff">NEXT.JS</text>
+    <text x="114" y="19.5" fill="#151921">16</text>
+  </g>
+</svg>
