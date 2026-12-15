@@ -109,7 +109,7 @@ function Studio() {
       return;
     const next = await api.open(typeof recent === "string" ? recent : null);
     if (!next) return;
-    const rows = next.threads.length ? next.threads : [{...fresh(),...JSON.parse(localStorage.studioChoice||"{}")}];
+    const rows = next.threads.length ? next.threads : [fresh()];
     clear();
     choose(next);
     set(rows);
@@ -230,7 +230,7 @@ function Studio() {
           "Show checkpoints": () => select("History"),
           "Open preview": () => display("preview"),
           "New agent thread": () => {
-            const row = {...fresh(),...JSON.parse(localStorage.studioChoice||"{}")};
+            const row = fresh();
             set([row, ...items]);
             pick(row.id);
             chat(true);

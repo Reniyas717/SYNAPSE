@@ -2,9 +2,9 @@ const {invoke}=require('./accounts.cjs')
 const {locate}=require('../native.cjs')
 const catalog=require('./catalog.cjs')
 const presets={
- codex:['gpt-6.3-astra','gpt-6.2-sol','gpt-5.3-codex'],
+ codex:['gpt-6-luna','gpt-5.6-luna'],
  claude:['sonnet','opus','haiku'],
- gemini:['gemini-4-hydrogen-high','gemini-4-hydrogen-medium','gemini-4-hydrogen-low'],
+ gemini:['gemini-4-hydrogen-high','gemini-4-hydrogen-xhigh','gemini-4-hydrogen-medium','gemini-4-hydrogen-low'],
  groq:['openai/gpt-oss-120b','openai/gpt-oss-20b'],
  ollama:[],local:['']
 }
