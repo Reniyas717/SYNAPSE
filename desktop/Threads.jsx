@@ -1,4 +1,4 @@
-import ModelButton from './Models'
+import ModelButton from "./Models";
 import catalog from "./engine/catalog.cjs";
 import Answer from "./Answer";
 import { useEffect, useRef, useState } from "react";
@@ -54,7 +54,7 @@ export function Threads({
   const scroll = useRef(null);
   const t = items.find((v) => v.id === id) || items[0];
   const provider = t?.provider || config.provider;
-  const via=t?.via||(provider==="local"?"local":"api")
+  const via = t?.via || (provider === "local" ? "local" : "api");
   const info = catalog[provider];
   const patch = (key, fn) =>
     set((prev) => prev.map((v) => (v.id === key ? { ...v, ...fn(v) } : v)));
@@ -77,7 +77,7 @@ export function Threads({
     if (!prompt.trim() || busy[t.id]) return;
     if (
       info.env &&
-      t.consent !== provider+via &&
+      t.consent !== provider + via &&
       !confirm(
         "Send this conversation and its attached source files to " +
           info.name +
@@ -93,7 +93,7 @@ export function Threads({
       .map(({ role, content }) => ({ role, content }));
     change({
       provider,
-      consent: provider+via,
+      consent: provider + via,
       messages: [...t.messages, { role: "user", content: prompt }],
       input: "",
     });
@@ -113,14 +113,15 @@ export function Threads({
         files,
         history,
         provider,
-        via,model: t.model,
+        via,
+        model: t.model,
       });
       const message = {
         ...out,
         role: "assistant",
         content: out.reply,
         sid,
-        agent: t.role + " / " + (t.model||info.name),
+        agent: t.role + " / " + (t.model || info.name),
       };
       patch(t.id, (v) => ({ messages: [...v.messages, message] }));
       record({
@@ -344,7 +345,13 @@ export function Threads({
             </button>
           )}
         </div>
-        <ModelButton value={{provider,via,model:t.model}} config={config} settings={settings} disabled={!!busy[t.id]} choose={choice=>change({...choice,consent:null})}/>
+        <ModelButton
+          value={{ provider, via, model: t.model }}
+          config={config}
+          settings={settings}
+          disabled={!!busy[t.id]}
+          choose={(choice) => change({ ...choice, consent: null })}
+        />
       </div>
     </section>
   );

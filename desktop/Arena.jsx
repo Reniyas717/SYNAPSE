@@ -1,10 +1,25 @@
-import ModelButton from './Models'
+import ModelButton from "./Models";
 import catalog from "./engine/catalog.cjs";
 import { useState } from "react";
 import { uid } from "./Threads";
 const api = window.studio;
-export default function Arena({ active, config, mode, review, error, record, settings }) {
-  const [choices,choose]=useState([JSON.parse(localStorage.studioChoice||'null')||{provider:config.provider,via:config.provider==='local'?'local':'api',model:''},{provider:'codex',via:'account',model:''}])
+export default function Arena({
+  active,
+  config,
+  mode,
+  review,
+  error,
+  record,
+  settings,
+}) {
+  const [choices, choose] = useState([
+    JSON.parse(localStorage.studioChoice || "null") || {
+      provider: config.provider,
+      via: config.provider === "local" ? "local" : "api",
+      model: "",
+    },
+    { provider: "codex", via: "account", model: "" },
+  ]);
   const [rows, set] = useState([]),
     [busy, wait] = useState(false);
   const patch = (id, value) =>
@@ -34,7 +49,8 @@ export default function Arena({ active, config, mode, review, error, record, set
         try {
           const out = await api.run({
             id: r.id,
-            provider: r.provider,via:r.via,
+            provider: r.provider,
+            via: r.via,
             model: r.model,
             role: "builder",
             mode,
@@ -87,7 +103,20 @@ export default function Arena({ active, config, mode, review, error, record, set
         worktree. Review patches before applying them.
       </p>
       <form onSubmit={compare}>
-        {choices.map((choice,i)=><div key={i}>Agent {i+1}<ModelButton config={config} settings={settings} value={choice} disabled={busy} choose={v=>choose(prev=>prev.map((c,j)=>j===i?v:c))}/></div>)}
+        {choices.map((choice, i) => (
+          <div key={i}>
+            Agent {i + 1}
+            <ModelButton
+              config={config}
+              settings={settings}
+              value={choice}
+              disabled={busy}
+              choose={(v) =>
+                choose((prev) => prev.map((c, j) => (j === i ? v : c)))
+              }
+            />
+          </div>
+        ))}
         <textarea name="task" required placeholder="Describe the change" />
         <button
           className="primary"

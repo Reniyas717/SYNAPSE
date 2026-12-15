@@ -1,4 +1,4 @@
-import {Picker} from './Models'
+import { Picker } from "./Models";
 import Native from "./Native";
 import { createRoot } from "react-dom/client";
 import { useRef, useEffect, useState } from "react";
@@ -35,7 +35,7 @@ window.MonacoEnvironment = {
 const api = window.studio;
 const views = { Files, Search, Git: GitBranch, History };
 function Studio() {
-  const [picking,openModels]=useState(false)
+  const [picking, openModels] = useState(false);
   const [native, showNative] = useState(false);
   const [preferred, prefer] = useState(null);
   const editor = useRef(),
@@ -219,7 +219,7 @@ function Studio() {
     ...Object.fromEntries(
       recent.map((path) => ["Open " + path, () => openFolder(path)]),
     ),
-    "Choose default model":()=>openModels(true),
+    "Choose default model": () => openModels(true),
     "Provider settings": () => display("settings"),
     "Study history": () => display("study"),
     ...(project
@@ -457,9 +457,26 @@ function Studio() {
           ? "Ghost mode"
           : native && project
             ? "Native CLI"
-            : "Default: " + (JSON.parse(localStorage.studioChoice||"{}").provider||config.provider)}
+            : "Default: " +
+              (JSON.parse(localStorage.studioChoice || "{}").provider ||
+                config.provider)}
       </footer>
-      {picking&&<Picker config={config} value={JSON.parse(localStorage.studioChoice||"{}")} close={()=>openModels(false)} settings={p=>{openModels(false);prefer(p);display("settings")}} choose={choice=>{localStorage.studioChoice=JSON.stringify(choice);tell("New threads will use "+(choice.model||"Offline tools"))}}/>}
+      {picking && (
+        <Picker
+          config={config}
+          value={JSON.parse(localStorage.studioChoice || "{}")}
+          close={() => openModels(false)}
+          settings={(p) => {
+            openModels(false);
+            prefer(p);
+            display("settings");
+          }}
+          choose={(choice) => {
+            localStorage.studioChoice = JSON.stringify(choice);
+            tell("New threads will use " + (choice.model || "Offline tools"));
+          }}
+        />
+      )}
       {modal && (
         <div
           className="overlay"
@@ -480,7 +497,11 @@ function Studio() {
               <X />
             </button>
             {modal === "arena" && (
-              <Arena settings={p=>{prefer(p);display("settings")}}
+              <Arena
+                settings={(p) => {
+                  prefer(p);
+                  display("settings");
+                }}
                 {...{ active, config, mode, record, error }}
                 review={(edit) => {
                   review(edit);
@@ -489,14 +510,19 @@ function Studio() {
               />
             )}
             {modal === "settings" && (
-              <Settings openModels={()=>{display("");openModels(true)}}
+              <Settings
+                openModels={() => {
+                  display("");
+                  openModels(true);
+                }}
                 initial={preferred}
                 config={config}
                 save={async (values) => {
                   try {
                     settings(await api.configure(values));
-                    api.models(values.provider,true).catch(error);
-                    if(values.defaultAPI) localStorage.removeItem("studioChoice");
+                    api.models(values.provider, true).catch(error);
+                    if (values.defaultAPI)
+                      localStorage.removeItem("studioChoice");
                     display("");
                   } catch (e) {
                     error(e);
