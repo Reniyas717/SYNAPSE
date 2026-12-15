@@ -36,6 +36,8 @@ module.exports=async({win,app,dialog})=>{
  assert.equal(output,'ok')
  await wait('document.querySelector(".xterm-rows")?.textContent.includes("SYNAPSE_42")')
  await shot('workspace')
+ await js(`window.studio.terminalWrite('exit\\r')`)
+ await wait('document.querySelector(".xterm-rows")?.textContent.includes("Shell closed")')
  await click('[aria-label="Study history"]')
  await wait('!!document.querySelector(".studioStudy")')
  console.log('PASS real desktop editor, diff, file write, checkpoint restore, PTY, study view')
