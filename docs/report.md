@@ -23,3 +23,18 @@ Elapsed time includes idle time. A replay is a bounded sample of the active file
 
 ## 8. Conclusion
 Synapse makes assistance and verification visible in the same study record. The most informative next observation is whether the student can solve a new variant a week later without help.
+
+## 9. Synapse Studio desktop extension
+The same student can move from algorithm exercises to a local repository. The desktop application uses Electron, React, Monaco and a native pseudoterminal. A sandboxed renderer accesses a small set of operations through a preload bridge. SQLite keeps per-project conversations, previous text versions and activity records locally.
+
+### Agent workflow
+The student attaches selected files and chooses a role. Architect, Reviewer, Researcher, Mentor and Examiner explain or question. Builder, Debugger and Tester can also propose files. Threads can run concurrently. A model may request up to three additional reads or searches of the attached snapshots. Before any replacement, the editor compares the original with the file on disk. A conflicting save is refused. The user reviews terminal commands separately.
+
+### Independent practice
+Learn mode suppresses proposed edits and commands. Research mode asks the model for a check the student can perform. A viva uses the chosen files and the student's explanation. Ghost mode hides agent conversations during unaided practice. The unresolved topic list supports self-assessment. These are practice aids, not proof of mastery.
+
+### Agent Arena
+Two models on one provider receive the same task and active file. The student can inspect the returned patches and approve a Node test run in separate detached Git worktrees. The UI reports response time, changed files and test output. Worktrees isolate source changes but provide no process sandbox. Only trusted tests should run.
+
+### Evaluation and privacy
+The integration test used disposable files to exercise editor loading, a deterministic whitespace proposal, diff acceptance, history restoration, PowerShell output and the study view. Provider tests used simulated responses. The local JSON transfer includes session ID, UTC day, duration, mode, edit count, topic count and optional score. It excludes source code, project names and messages. Raw conversations and file history remain in the local profile. Time per agent record measures the request duration. It must not be interpreted as total human task time.
