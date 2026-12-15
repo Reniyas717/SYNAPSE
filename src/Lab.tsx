@@ -21,6 +21,7 @@ export function Lab({attempt,student,token,save,exit}:{attempt:Attempt;student:s
  return ()=>clearInterval(t)
  },[attempt.room,student])
  function capture(value:string){
+ s.passed=false
  edit(value)
  const time=Date.now(),last=s.frames.at(-1)
  if(last&&time-last.time<1500)s.frames.pop()
@@ -29,7 +30,7 @@ export function Lab({attempt,student,token,save,exit}:{attempt:Attempt;student:s
  }
  return <><div className="toolbar"><b>{c.title}</b><small>{attempt.room?winner||'RACING':attempt.mode.toUpperCase()}</small>
  <button className="primary" onClick={()=>{if(c.id!=='project')save({...s,ended:Date.now()});exit()}}>{c.id==='project'?'Close project':'Finish session'}</button></div>
- <div className="lab"><div><Workspace key={c.id} challengeId={c.id} studentId={student} initialFile={attempt.file} onEdit={capture} onResult={passed=>{
+ <div className="lab"><div><Workspace key={c.id} challengeId={c.id} studentId={student+(attempt.room|| (attempt.mode==='control'?':solo:'+s.id:''))} initialFile={attempt.file} onEdit={capture} onResult={passed=>{
  s.passed=passed
  if(passed&&attempt.room)void cloud!.rpc('race',{room:attempt.room,finish:true}).then(({error})=>{if(error)set('Check result')})
  }}/></div><div><Panel code={code} task={c.title+' — '+c.description} token={token} mode={attempt.mode} onHint={()=>s.hints++} onScore={n=>s.score=n}/></div></div></>
