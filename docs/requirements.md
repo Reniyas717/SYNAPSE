@@ -14,3 +14,10 @@ A student uses a programming lab to practise algorithms with different levels of
 
 ## Operating constraints
 Use a modern desktop browser for the terminal. Microphone access is optional. Limited connectivity should leave local practice and text controls usable once the required assets are cached. Avoid private source files and credentials in exercises. The analytics are personal study aids and must not determine academic grades.
+
+## Desktop extension acceptance
+- FR8. Open a folder, edit multiple files, save and compare a checkpoint. Refuse a stale write after an external change.
+- FR9. Start a Builder and Reviewer thread in parallel. Applying an edit requires review. Learning mode must suppress commands and patches.
+- FR10. In Arena, test separate proposals against a clean Git baseline and confirm the original checkout is unchanged.
+- FR11. Open the terminal, evaluate a command and verify the output appears. Confirm a preview cannot navigate the privileged renderer.
+- FR12. Export a desktop summary and load it from web Progress. Inspect the JSON to confirm source and conversations are absent.

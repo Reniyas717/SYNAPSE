@@ -66,3 +66,18 @@ flowchart TD
  Verify -->|Failed| Attempt
  Verify -->|Passed| Explain --> Finish --> Recall
 ```
+
+## Desktop integration
+```mermaid
+flowchart LR
+  A[Student] --> B[React and Monaco]
+  B --> C[Restricted preload bridge]
+  C --> D[Electron main]
+  D --> E[Local project and Git worktrees]
+  D --> F[PowerShell via ConPTY]
+  D --> G[(SQLite)]
+  D --> H[Selected file snapshots]
+  H --> I[Offline analysis or Ollama or Groq]
+  B --> J[Summary export or opt-in sync]
+  J --> K[Web Progress]
+```
