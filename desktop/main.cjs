@@ -98,6 +98,7 @@ function bind() {
   action("arenaTest", (cwd) => require("./arena.cjs").test(here(), cwd));
   action("search", (q) => require("./search.cjs")(here(), q));
   action("git", (...args) => require("./git.cjs")(here().root, ...args));
+  action("usage", require("./engine/usage.cjs").usage());
   action("models", require("./engine/models.cjs").directory(providers));
   action("settings", providers.settings);
   action("configure", providers.configure);
