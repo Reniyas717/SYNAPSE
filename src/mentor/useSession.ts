@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { practice } from "./practice";
-import { VIVA_LENGTH, type Exchange, type MentorRequest, type PanelProps } from "./protocol";
+import {
+  VIVA_LENGTH,
+  type Exchange,
+  type MentorRequest,
+  type PanelProps,
+} from "./protocol";
 
 type Turn = Exchange & { local: boolean; score: number | null };
 
@@ -23,7 +28,8 @@ export function useSession(props: PanelProps, viva: boolean) {
   }
 
   async function send(input: string) {
-    if (pending.current || done || props.mode === "control" || !input.trim()) return;
+    if (pending.current || done || props.mode === "control" || !input.trim())
+      return;
     const controller = new AbortController();
     pending.current = controller;
     setBusy(true);
@@ -31,7 +37,9 @@ export function useSession(props: PanelProps, viva: boolean) {
     const request: MentorRequest = {
       task: props.task.slice(0, 1600),
       code: snapshot.current,
-      history: history.slice(-4).map(({ question, reply }) => ({ question, reply })),
+      history: history
+        .slice(-4)
+        .map(({ question, reply }) => ({ question, reply })),
       mode: props.mode,
       kind: viva ? "viva" : "hint",
       input,
@@ -43,7 +51,10 @@ export function useSession(props: PanelProps, viva: boolean) {
       try {
         const response = await fetch("/api/mentor", {
           method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: "Bearer " + props.token },
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + props.token,
+          },
           body: JSON.stringify(request),
           signal: controller.signal,
         });
@@ -55,9 +66,11 @@ export function useSession(props: PanelProps, viva: boolean) {
         setWarning("");
       } catch (error) {
         if (controller.signal.aborted) return;
-        setWarning(error instanceof Error && error.message === "429"
-          ? "Rate limit reached. Using local prompts."
-          : "Groq unavailable. Using local prompts.");
+        setWarning(
+          error instanceof Error && error.message === "429"
+            ? "Rate limit reached. Using local prompts."
+            : "Groq unavailable. Using local prompts.",
+        );
       }
     }
     if (controller.signal.aborted) return;

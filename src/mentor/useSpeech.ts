@@ -11,7 +11,10 @@ interface Recognizer {
 type Engine = new () => Recognizer;
 
 function engine() {
-  const host = window as Window & { SpeechRecognition?: Engine; webkitSpeechRecognition?: Engine };
+  const host = window as Window & {
+    SpeechRecognition?: Engine;
+    webkitSpeechRecognition?: Engine;
+  };
   return host.SpeechRecognition ?? host.webkitSpeechRecognition;
 }
 
@@ -31,18 +34,24 @@ export function useSpeech(append: (text: string) => void) {
     setNotice("");
   }
 
-  useEffect(() => () => {
-    const current = ref.current;
-    ref.current = null;
-    current?.abort();
-    window.speechSynthesis?.cancel();
-  }, []);
+  useEffect(
+    () => () => {
+      const current = ref.current;
+      ref.current = null;
+      current?.abort();
+      window.speechSynthesis?.cancel();
+    },
+    [],
+  );
 
   function dictate() {
     stop();
     if (listening) return;
     const Speech = engine();
-    if (!Speech) return setNotice("Dictation is unavailable here. Type your answer or use Chrome.");
+    if (!Speech)
+      return setNotice(
+        "Dictation is unavailable here. Type your answer or use Chrome.",
+      );
     try {
       const mic = new Speech();
       ref.current = mic;
@@ -57,7 +66,10 @@ export function useSpeech(append: (text: string) => void) {
         }
       };
       mic.onerror = () => {
-        if (ref.current === mic) setNotice("No speech captured. Check microphone access or type instead.");
+        if (ref.current === mic)
+          setNotice(
+            "No speech captured. Check microphone access or type instead.",
+          );
       };
       mic.start();
       setListening(true);
@@ -70,7 +82,8 @@ export function useSpeech(append: (text: string) => void) {
   function read(text: string) {
     stop();
     if (speaking) return;
-    if (!window.speechSynthesis) return setNotice("Speech playback is unavailable in this browser.");
+    if (!window.speechSynthesis)
+      return setNotice("Speech playback is unavailable in this browser.");
     const speech = new SpeechSynthesisUtterance(text.replace(/[`*#]/g, ""));
     speech.lang = "en-IN";
     speech.onend = speech.onerror = () => setSpeaking(false);

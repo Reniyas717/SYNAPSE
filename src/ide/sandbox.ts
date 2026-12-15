@@ -30,7 +30,11 @@ self.onmessage = async function (event) {
   }
 };`;
 
-export function localRun(code: string, lang: string, signal: AbortSignal): Promise<string> {
+export function localRun(
+  code: string,
+  lang: string,
+  signal: AbortSignal,
+): Promise<string> {
   return new Promise((resolve, reject) => {
     const frame = document.createElement("iframe");
     frame.hidden = true;
@@ -58,13 +62,17 @@ onmessage = ({data, source}) => {
     const receive = (event: MessageEvent) => {
       if (event.source !== frame.contentWindow) return;
       if (typeof event.data?.error === "string") finish(event.data.error);
-      else if (typeof event.data?.output === "string") finish(undefined, event.data.output.slice(0, 32000));
+      else if (typeof event.data?.output === "string")
+        finish(undefined, event.data.output.slice(0, 32000));
     };
-    const timeout = setTimeout(() => finish("Time limit reached. Check your loop or runtime download."), lang === "python" ? 60000 : lang === "typescript" ? 30000 : 5000);
+    const timeout = setTimeout(
+      () => finish("Time limit reached. Check your loop or runtime download."),
+      lang === "python" ? 60000 : lang === "typescript" ? 30000 : 5000,
+    );
     signal.addEventListener("abort", stop);
     window.addEventListener("message", receive);
-    frame.onload = () => frame.contentWindow?.postMessage({code, lang, bootstrap}, "*");
+    frame.onload = () =>
+      frame.contentWindow?.postMessage({ code, lang, bootstrap }, "*");
     document.body.append(frame);
   });
 }
-

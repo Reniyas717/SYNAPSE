@@ -17,8 +17,12 @@ function objective(request: MentorRequest) {
       "a boundary case and how they would test it",
     ];
     return [
-      "Conduct a spoken programming viva. Ask one short question about " + goals[turn] + ".",
-      turn ? "First briefly respond to the newest answer." : "Start immediately.",
+      "Conduct a spoken programming viva. Ask one short question about " +
+        goals[turn] +
+        ".",
+      turn
+        ? "First briefly respond to the newest answer."
+        : "Start immediately.",
       "Refer to identifiers from this submission. Do not give the answer. Use plain speech.",
     ].join(" ");
   }
@@ -31,7 +35,10 @@ function objective(request: MentorRequest) {
     "Point to one concrete detail in the attempt and propose a test case.",
     "Explain one next step with a short pseudocode fragment.",
   ][Math.min(turn, 3)];
-  return tier + " Never output a full solution or executable code. Encourage an independent attempt.";
+  return (
+    tier +
+    " Never output a full solution or executable code. Encourage an independent attempt."
+  );
 }
 
 export function messages(request: MentorRequest) {

@@ -39,7 +39,8 @@ export function isRequest(value: unknown): value is MentorRequest {
     Array.isArray(data.history) &&
     data.history.length <= (data.kind === "viva" ? VIVA_LENGTH : 4) &&
     data.history.every(
-      (turn) => turn && fits(turn.question, MAX_INPUT) && fits(turn.reply, 3000),
+      (turn) =>
+        turn && fits(turn.question, MAX_INPUT) && fits(turn.reply, 3000),
     )
   );
 }

@@ -22,7 +22,8 @@ test("reject invalid scope and oversized submissions", () => {
     { input: " " },
     { history: [null] },
     { history: [{ question: "x", reply: 123 }] },
-  ]) assert.equal(isRequest({ ...sample, ...patch }), false);
+  ])
+    assert.equal(isRequest({ ...sample, ...patch }), false);
 });
 
 test("put code only in the user message and vary hints by mode", () => {
@@ -30,7 +31,10 @@ test("put code only in the user message and vary hints by mode", () => {
   assert.ok(!system.content.includes(sample.code));
   assert.equal(JSON.parse(user.content).code, sample.code);
   assert.match(system.content, /Never output a full solution/);
-  assert.match(messages({ ...sample, mode: "unrestricted" })[0].content, /working code/);
+  assert.match(
+    messages({ ...sample, mode: "unrestricted" })[0].content,
+    /working code/,
+  );
 });
 
 test("progress through three oral questions before grading", () => {
@@ -51,6 +55,12 @@ test("progress through three oral questions before grading", () => {
 test("local hints become specific to binary search and code", () => {
   assert.match(practice(sample), /sorted list/);
   const turn = { question: "help", reply: "trace" };
-  assert.match(practice({ ...sample, history: [turn, turn] }), /missing target/);
-  assert.match(practice({ ...sample, task: "Sort", history: [turn] }), /lo <= hi/);
+  assert.match(
+    practice({ ...sample, history: [turn, turn] }),
+    /missing target/,
+  );
+  assert.match(
+    practice({ ...sample, task: "Sort", history: [turn] }),
+    /lo <= hi/,
+  );
 });
