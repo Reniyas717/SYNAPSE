@@ -1,3 +1,4 @@
+import Native from './Native'
 import { createRoot } from "react-dom/client";
 import { useRef, useEffect, useState } from "react";
 import "@fontsource-variable/geist";
@@ -33,6 +34,7 @@ window.MonacoEnvironment = {
 const api = window.studio;
 const views = { Files, Search, Git: GitBranch, History };
 function Studio() {
+ const [native,showNative]=useState(false)
  const [preferred,prefer]=useState(null)
   const editor = useRef(),
     [project, choose] = useState(),
@@ -392,7 +394,10 @@ function Studio() {
               onDecision={decide}
             />
           </section>
-          <div className="agents" hidden={!right || !!ghost}>
+          <div className={'agents'+(native?' wide':'')} hidden={!right || !!ghost}>
+            <div className="agentSwitcher"><button aria-pressed={!native} onClick={()=>{showNative(false);refresh()}}>Studio agents</button><button aria-pressed={native} onClick={()=>showNative(true)}>Native CLI</button></div>
+            <Native key={'native'+project.root+epoch} visible={native} refresh={refresh}/>
+            <div className="agentBody" hidden={native}>
             <Threads
               key={project.root}
               {...{
@@ -413,6 +418,7 @@ function Studio() {
                 display("command");
               }}
             />
+            </div>
           </div>
         </main>
       )}

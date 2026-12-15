@@ -553,3 +553,20 @@ button.primary:hover {
 .modelPick{display:flex;align-items:center;gap:6px;margin-top:8px}
 .modelPick select,.modelPick input{flex:1;min-width:0;font-size:12px;padding:7px 4px;margin:0}
 .composer .connect{color:var(--accent);font-size:12px}
+
+.agentSwitcher{display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-top:none;gap:4px;padding:5px;height:38px}
+.agentSwitcher button{flex:1;color:var(--muted);font-size:12px}
+.agentSwitcher button[aria-pressed=true]{background:var(--raised);color:var(--text)}
+.agents.wide{width: min(54vw,1060px)}
+.agentBody,.native{height:calc(100% - 38px)}
+.native:not([hidden]),.cliConsole:not([hidden]){display:flex;flex-direction:column;min-height:0;min-width:0}
+.cliGrid:not([hidden]){flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr)}
+.cliGrid.split{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cliHost{background:#101110;flex:1;min-height:0;min-width:0;overflow:hidden;padding:8px}
+.cliHost .xterm{height:100%}
+.cliConsole{border:1px solid var(--line)}
+.cliStart{width:min(90%,470px);margin:auto;padding:25px 8px;overflow:auto}
+.cliStart label{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:15px 0;cursor:pointer}
+.cliStart small{margin-left:auto;color:var(--muted)}
+.cliStart input[name=model]{width:100%;margin:18px 0}
+.cliStart input[type=radio]{accent-color:var(--accent)}
