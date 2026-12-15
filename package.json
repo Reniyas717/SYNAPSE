@@ -9,9 +9,9 @@
     "test": "node --import tsx --test src/ide/ide.test.ts src/mentor/mentor.test.ts src/insights/metrics.test.ts src/desktop/metrics.test.ts",
     "format": "prettier --write src",
     "studio:build": "node desktop/build.cjs",
-    "studio": "npm run studio:build && electron desktop/main.cjs",
+    "studio": "npm run studio:build && node desktop/launch.cjs",
     "studio:test": "node --test desktop/engine/engine.test.cjs desktop/engine/providers.test.cjs desktop/workspace.test.cjs",
-    "studio:smoke": "npm run studio:build && electron desktop/main.cjs --smoke",
+    "studio:smoke": "npm run studio:build && node desktop/launch.cjs --smoke",
     "studio:package": "npm run studio:build && node desktop/package.cjs"
   },
   "dependencies": {
@@ -41,3 +41,4 @@
     "tsx": "^4.23.16"
   }
 }
+
