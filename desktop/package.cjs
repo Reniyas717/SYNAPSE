@@ -3,7 +3,7 @@ const fs = require("node:fs"),
 if (process.platform !== "win32" || process.arch !== "x64")
   throw Error("Build this package on x64 Windows.");
 const runtime = path.dirname(require("electron"));
-const root = path.join(__dirname, "release", "Synapse Studio 0.5.1");
+const root = path.join(__dirname, "release", "Synapse Studio 0.5.2");
 const target = path.join(root, "resources", "app");
 const copy = (src, dest, filter) =>
   fs.cpSync(src, dest, { recursive: true, filter });
@@ -46,7 +46,7 @@ fs.writeFileSync(
   JSON.stringify({
     name: "synapse-studio",
     productName: "Synapse Studio",
-    version: "0.5.1",
+    version: "0.5.2",
     main: "main.cjs",
   }),
 );

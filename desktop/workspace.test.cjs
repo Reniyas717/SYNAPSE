@@ -156,3 +156,61 @@ test("activity counts shared Git commits once across branches and filters by loc
   assert.equal(await run(p.root, "day", "2001-01-01"), "");
   await assert.rejects(run(p.root, "day", "--all"));
 });
+test("history lanes fork at a merge and meet again at the shared parent", () => {
+  const { layout } = require("./lanes.cjs");
+  const graph = layout([
+    { hash: "merge", parents: ["first", "second"] },
+    { hash: "second", parents: ["base"] },
+    { hash: "first", parents: ["base"] },
+    { hash: "base", parents: [] },
+  ]);
+  assert.deepEqual(
+    graph.map((r) => r.at),
+    [0, 1, 0, 0],
+  );
+  assert.deepEqual(
+    graph[0].edges.map((e) => e.to),
+    [0, 1],
+  );
+  assert.notEqual(graph[0].color, graph[1].color);
+  assert.equal(graph[2].edges.filter((e) => !e.top && e.to === 0).length, 2);
+  assert.ok(graph[3].edges.every((e) => e.top));
+});
+test("history reads refs, distinguishes current ancestry and handles an empty repo", async (t) => {
+  const p = lab(t);
+  const run = require("./git.cjs");
+  const git = (...args) =>
+    require("node:child_process").execFileSync(
+      "git",
+      [
+        "-c",
+        "user.name=Demo",
+        "-c",
+        "user.email=test@example.invalid",
+        "-c",
+        "commit.gpgSign=false",
+        ...args,
+      ],
+      { cwd: p.root, windowsHide: true },
+    );
+  git("init", "-q", "-b", "main");
+  assert.deepEqual((await run(p.root, "graph")).rows, []);
+  git("commit", "--allow-empty", "-qm", "Initial");
+  git("switch", "-qc", "other");
+  git("commit", "--allow-empty", "-qm", "feat: subject | with punctuation");
+  git("tag", "v2");
+  git("switch", "-q", "main");
+  const { rows } = await run(p.root, "graph");
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].subject, "feat: subject | with punctuation");
+  assert.equal(rows[0].author, "Demo");
+  assert.equal(rows[0].parents[0], rows[1].hash);
+  assert.ok(rows[0].refs.some((r) => r.kind === "tag" && r.name === "v2"));
+  assert.ok(rows[1].head);
+  assert.equal((await run(p.root, "graph", { current: true })).rows.length, 1);
+  assert.equal(
+    (await run(p.root, "graph", { offset: 1 })).rows[0].hash,
+    rows[1].hash,
+  );
+  await assert.rejects(run(p.root, "graph", { offset: -1 }));
+});

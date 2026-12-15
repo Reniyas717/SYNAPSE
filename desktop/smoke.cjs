@@ -35,7 +35,7 @@ module.exports = async ({ win, app, dialog }) => {
       ],
       { cwd: dir, windowsHide: true },
     );
-  git("init", "-q");
+  git("init", "-q", "-b", "main");
   git("add", ".");
   git("commit", "-qm", "Add search helper");
   dialog.showOpenDialog = async () => ({ filePaths: [dir] });
@@ -109,7 +109,68 @@ module.exports = async ({ win, app, dialog }) => {
   await click(".dayLog button");
   await wait('!!document.querySelector(".sheet.diff")');
   await click(".sheet .close");
+  git("switch", "-qc", "feature/search");
+  fs.writeFileSync(
+    path.join(dir, "filter.js"),
+    "export const active = true;\n",
+  );
+  git("add", "filter.js");
+  git("commit", "-qm", "Filter search results by project");
+  git("tag", "v1.0");
+  git("switch", "-q", "main");
+  git("commit", "-qm", "Document the search API", "--allow-empty");
+  git(
+    "merge",
+    "-q",
+    "--no-ff",
+    "feature/search",
+    "-m",
+    "Merge project filters",
+  );
+  await click('.side [title="Refresh"]');
+  await wait('document.querySelectorAll(".graphPanel .commitRow").length===4');
+  assert.equal(
+    await js('document.querySelectorAll(".tree .activityGrid").length'),
+    1,
+  );
+  await shot("branches");
+  await click(".graphPanel .commitRow");
+  await wait(
+    'document.querySelectorAll(".historyGraph .commitRow").length===4',
+  );
+  await js(
+    `Array.from(document.querySelectorAll(".historyGraph .commitRow")).find(b=>b.textContent.includes("Filter search")).click()`,
+  );
+  await wait(
+    'document.querySelector(".patchPreview .added")?.parentElement.textContent.includes("active = true")',
+  );
+  await shot("history");
+  assert.ok(await js('document.querySelector(".patchPreview").scrollWidth<=document.querySelector(".patchPreview").clientWidth'));
+
+  await js(
+    `const search=document.querySelector(".graphSearch input");Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(search,"document");search.dispatchEvent(new Event("input",{bubbles:true}));true`,
+  );
+  await wait(
+    'document.querySelector(".commitInfo h3")?.textContent==="Document the search API"',
+  );
+  await click(".historyGraph .close");
+  git("branch", "extra");
+  git("switch", "-q", "extra");
+  git("commit", "-qm", "Only on extra", "--allow-empty");
+  git("switch", "-q", "main");
+  await click('.side [title="Refresh"]');
+  await wait('document.querySelectorAll(".graphPanel .commitRow").length===5');
+  await js(
+    `const scope=document.querySelector(".graphHead select");scope.value="current";scope.dispatchEvent(new Event("change",{bubbles:true}));true`,
+  );
+  await wait('document.querySelectorAll(".graphPanel .commitRow").length===4');
+  assert.ok(
+    await js(
+      '!document.querySelector(".graphPanel").textContent.includes("Only on extra")',
+    ),
+  );
   await click('[aria-label="Files"]');
+  console.log("PASS merge graph, commit selection and patch preview");
   console.log("PASS file icons and Git calendar through commit diff");
   assert.equal(await js(bg), "rgb(255, 255, 255)");
   await click('[aria-label="Word wrap"]');

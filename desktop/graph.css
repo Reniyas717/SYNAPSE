@@ -1,0 +1,370 @@
+.graphPanel,
+.historyGraph {
+  --rail0: #63b8ff;
+  --rail1: #bb94ff;
+  --rail2: #48c9a6;
+  --rail3: #fa9970;
+  --rail4: #ed80ba;
+  --rail5: #d6c96d;
+}
+:root[data-theme="light"] :is(.graphPanel, .historyGraph) {
+  --rail0: #146bcc;
+  --rail1: #8341c8;
+  --rail2: #047c67;
+  --rail3: #be5013;
+  --rail4: #bf2978;
+  --rail5: #82690d;
+}
+.gitSide {
+  width: clamp(235px, 21vw, 340px);
+  min-width: 0;
+}
+.gitSide .activityGrid {
+  padding-block: 5px 8px;
+}
+.gitSide .activityPlot {
+  max-width: 260px;
+  margin: auto;
+}
+.gitSide .activityKey {
+  margin: 4px 0;
+}
+.gitActions,
+.graphHead,
+.historyCount,
+.commitTools,
+.graphSearch,
+.commitMeta,
+.commitRefs,
+.gitActions summary,
+.commitSubject,
+.gitRef {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.gitActions {
+  padding: 5px 7px;
+  border-bottom: 1px solid var(--line);
+  align-items: flex-start;
+}
+.gitActions details {
+  flex: 1;
+  min-width: 0;
+}
+.gitActions details[open] {
+  flex-basis: 100%;
+}
+.gitActions:has(details[open]) {
+  flex-wrap: wrap;
+}
+.gitActions summary {
+  padding: 6px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--text);
+  border-radius: 4px;
+}
+.gitActions summary:hover,
+.commitRow:hover {
+  background: var(--raised);
+}
+.gitActions summary:after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+  margin: 0 4px 3px;
+}
+.gitActions details[open] summary:after {
+  transform: rotate(225deg);
+  margin-bottom: 0;
+}
+.gitActions svg,
+.graphHead svg,
+.historyCount svg,
+.commitTools svg,
+.graphSearch svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.gitActions > button {
+  font-size: 11px;
+  color: var(--muted);
+}
+.graphHead {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  z-index: 1;
+  padding: 5px 6px 5px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.graphHead strong {
+  font-weight: 560;
+}
+.graphHead select {
+  margin-left: auto;
+  background: transparent;
+  padding: 3px;
+  font-size: 11px;
+  color: var(--muted);
+  border-color: transparent;
+  cursor: pointer;
+}
+.graphHead select:hover {
+  border-color: var(--line);
+}
+.graphHead option {
+  background: var(--bg);
+  color: var(--text);
+}
+.commitRow {
+  display: flex;
+  justify-content: flex-start;
+  padding: 0 10px 0 9px;
+  gap: 8px;
+  text-align: left;
+  width: 100%;
+  border-radius: 0;
+  overflow: hidden;
+  height: 45px;
+}
+.commitRow:focus-visible {
+  outline-offset: -2px;
+}
+.commitRow .railSvg {
+  flex: none;
+  height: 45px;
+  width: auto;
+  max-width: 40%;
+  overflow: hidden;
+}
+.commitText {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+.commitSubject {
+  font-weight: 500;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 16px;
+}
+.commitSubject svg {
+  width: 13px;
+  height: 13px;
+  color: var(--muted);
+}
+.commitSubject span,
+.commitAuthor,
+.gitRef span,
+.gitActions summary span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.commitMeta {
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 15px;
+}
+.commitMeta time {
+  margin-left: auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.gitRef {
+  color: var(--rail0);
+  background: color-mix(in srgb, currentColor 11%, transparent);
+  padding: 0 5px;
+  max-width: 68%;
+  font:
+    500 11px/16px "Geist Variable",
+    sans-serif;
+  gap: 3px;
+  border-radius: 4px;
+}
+.gitRef svg {
+  width: 11px;
+  height: 11px;
+  flex: none;
+}
+.gitRef.remote {
+  color: var(--rail1);
+}
+.gitRef.tag {
+  color: var(--rail2);
+}
+.moreHistory {
+  width: 100%;
+  padding: 12px 4px;
+  color: var(--rail0);
+  font-size: 12px;
+}
+.sheet.historyGraph {
+  width: min(1170px, 95vw);
+  height: min(790px, 90vh);
+  min-width: min(770px, 94vw);
+  min-height: min(440px, 88vh);
+}
+.historyBody {
+  display: grid;
+  grid-template-columns: minmax(300px, 40%) 1fr;
+  flex: 1;
+  min-height: 0;
+}
+.historyLeft,
+.commitInspect {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.historyLeft {
+  border-right: 1px solid var(--line);
+}
+.historyRows,
+.patchPreview,
+.commitInfo {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.historyRows {
+  flex: 1;
+}
+.historyRows .commitRow,
+.historyRows .railSvg {
+  height: 58px;
+}
+.historyRows .commitRow {
+  padding-inline: 14px;
+  gap: 11px;
+}
+.historyRows .commitSubject {
+  font-size: 13px;
+}
+.historyRows .commitText {
+  gap: 6px;
+}
+.historyRows .commitMeta {
+  font-size: 11px;
+  gap: 9px;
+}
+.historyRows .gitRef {
+  max-width: 38%;
+}
+.commitRow.faded .commitText {
+  opacity: 0.55;
+}
+.commitRow[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--rail0) 12%, transparent);
+  box-shadow: inset 3px 0 var(--rail0);
+}
+.graphSearch {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  padding: 0 8px;
+  margin: 12px 12px 0;
+}
+.graphSearch:focus-within {
+  border-color: var(--rail0);
+}
+.graphSearch input {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  border: 0;
+  outline: none;
+  background: transparent;
+  padding: 8px 3px;
+  font-size: 12px;
+}
+.historyCount {
+  padding: 4px 10px 4px 15px;
+  font-size: 11px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+.historyCount span {
+  margin-right: auto;
+}
+.commitInspect {
+  background: var(--bg);
+}
+.commitInfo {
+  padding: 14px 20px 16px;
+  max-height: 42%;
+  flex: none;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.commitInfo h3 {
+  font-weight: 550;
+  font-size: 17px;
+  letter-spacing: -0.025em;
+  line-height: 1.38;
+  margin: 10px 0 5px;
+  user-select: text;
+}
+.commitInfo p {
+  margin: 0;
+  font-size: 12px;
+}
+.commitTools {
+  justify-content: space-between;
+  margin-inline: -7px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.commitRefs:not(:empty) {
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.commitRefs strong {
+  font: 500 11px var(--mono);
+  color: var(--rail0);
+}
+.patchPreview {
+  margin: 0;
+  flex: 1;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  padding-block: 14px;
+}
+.patchPreview span {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  padding-inline: 20px;
+}
+.commitInspect > p {
+  margin: 20px;
+}
+.gitFiles summary {
+  padding: 7px 12px;
+  cursor: pointer;
+  color: var(--muted);
+}
+.patchPreview .fileHeader {
+  color: var(--muted);
+}
+.patchPreview .added {
+  background: color-mix(in srgb, #2db168 15%, transparent);
+}
+.patchPreview .removed {
+  background: color-mix(in srgb, #e24d54 15%, transparent);
+}
+.patchPreview .hunk {
+  background: color-mix(in srgb, var(--rail0) 10%, transparent);
+  color: var(--rail0);
+}

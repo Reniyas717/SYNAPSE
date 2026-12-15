@@ -1,3 +1,5 @@
+import CommitGraph from "./CommitGraph";
+import { GitBranch, GitCompare } from "lucide-react";
 import Calendar from "./Calendar";
 import FileIcon from "./FileIcon";
 import { useEffect, useState } from "react";
@@ -89,8 +91,7 @@ function Find({ ctx }) {
   );
 }
 function Git({ ctx }) {
-  const [list, set] = useState([]),
-    [status, show] = useState(""),
+  const [status, show] = useState(""),
     [branches, update] = useState([]);
   useEffect(() => {
     let active = true;
@@ -99,12 +100,8 @@ function Git({ ctx }) {
       .then(async (status) => {
         if (!active) return;
         show(status);
-        const [history, branches] = await Promise.all([
-          api.git("history").catch(() => ""),
-          api.git("branches"),
-        ]);
+        const branches = await api.git("branches");
         if (!active) return;
-        set(history.trim().split("\n").filter(Boolean));
         update(branches.trim().split("\n").filter(Boolean));
       })
       .catch(() => {
@@ -131,39 +128,47 @@ function Git({ ctx }) {
         status && (
           <>
             <Calendar key={ctx.version} expand={ctx.calendar} />
-            <pre className="gitStatus">{status}</pre>
-            <button className="outline" onClick={() => ctx.diff("diff")}>
-              Working tree diff
-            </button>
-            <h4>Branches</h4>
-            {branches.map((b) => (
+            <div className="gitActions">
+              <details>
+                <summary title={status.split("\n")[0]}>
+                  <GitBranch />
+                  <span>
+                    {status.split("\n")[0].replace(/^## /, "").split("...")[0]}
+                  </span>
+                </summary>
+                {branches.map((b) => (
+                  <button
+                    className="result"
+                    key={b}
+                    onClick={() => change("switch", b)}
+                  >
+                    {b}
+                  </button>
+                ))}
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    change("create", e.target.elements.branch.value);
+                  }}
+                >
+                  <input name="branch" placeholder="New branch + Enter" />
+                </form>
+              </details>
               <button
-                className="result"
-                key={b}
-                onClick={() => change("switch", b)}
+                title="Working tree diff"
+                onClick={() => ctx.diff("diff")}
               >
-                {b}
+                <GitCompare />
+                Changes {status.trim().split("\n").length - 1}
               </button>
-            ))}
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                change("create", e.target.elements.branch.value);
-              }}
-            >
-              <input name="branch" placeholder="New branch + Enter" />
-            </form>
-            <h4>Recent commits</h4>
-            {!list.length && <p>No commits on this branch.</p>}
-            {list.map((l) => (
-              <button
-                className="result"
-                key={l}
-                onClick={() => ctx.diff("show", l.split(" ")[0])}
-              >
-                {l}
-              </button>
-            ))}
+            </div>
+            {status.trim().split("\n").length > 1 && (
+              <details className="gitFiles">
+                <summary>Changed files</summary>
+                <pre>{status.split("\n").slice(1).join("\n")}</pre>
+              </details>
+            )}
+            <CommitGraph key={"graph-" + ctx.version} diff={ctx.diff} />
           </>
         )
       )}
@@ -193,7 +198,7 @@ function Saves({ ctx }) {
 }
 export default function Sidebar(ctx) {
   return (
-    <aside className="side">
+    <aside className={ctx.view === "Git" ? "side gitSide" : "side"}>
       <div className="bar">
         <b>{ctx.view}</b>
         <div />
