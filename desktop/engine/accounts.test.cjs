@@ -67,3 +67,37 @@ test("model directory coalesces refreshes and filters non-chat endpoints", async
   await list("groq", true);
   assert.equal(mock.mock.callCount(), 2);
 });
+
+test("Codex merges profiles without routing new models through Luna-only accounts", async () => {
+  const { codexDirectory } = require("./models.cjs");
+  const luna = "gpt-6-luna",
+    models = [
+      "gpt-6.3-astra",
+      "gpt-6.2-sol",
+      "gpt-6.2-astra",
+      "gpt-6.1-terra",
+      "gpt-6.1-sol",
+      luna,
+    ];
+  const group = await codexDirectory(
+    ["one", "two", "expired"],
+    async (_, id) => {
+      if (id === "expired") throw Error("offline");
+      return {
+        status: "Connected",
+        source: "Live",
+        models: id ? models : [luna],
+      };
+    },
+  );
+  assert.deepEqual(group.models, models);
+  assert.deepEqual(group.routes[luna], ["", "one", "two"]);
+  for (const model of models.slice(0, -1))
+    assert.deepEqual(group.routes[model], ["one", "two"]);
+});
+test("an unavailable Codex profile never redirects to the default account", () => {
+  assert.throws(
+    () => accounts.environment("../another-home"),
+    /profile unavailable/,
+  );
+});

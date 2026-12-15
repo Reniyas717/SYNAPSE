@@ -79,6 +79,30 @@ module.exports = async ({ win, app, dialog }) => {
     'document.querySelectorAll(".modelGroup small").length>=6 && !document.querySelector(".modelSheet").textContent.includes("Checking")',
   );
   await shot("models");
+  const ids = await js(
+    `Array.from(document.querySelectorAll('[data-model-provider="codex"][data-route="account"]'),b=>b.title)`,
+  );
+  console.log("Codex models", ids);
+  if (ids.includes("gpt-6.3-astra")) {
+    const selector = '[title="gpt-6.3-astra"]';
+    const profile = await js(
+      `document.querySelector('${selector}').parentElement.querySelector("select")?.value`,
+    );
+    await click(selector);
+    await wait(
+      'document.querySelector(".modelButton").textContent.includes("GPT-6.3 Astra")',
+    );
+    if (profile)
+      assert.ok(
+        (
+          await js('document.querySelector(".modelButton").textContent')
+        ).includes(profile.slice(0, 8)),
+      );
+    await click(".modelButton");
+    await wait(
+      `document.querySelector('${selector}')?.getAttribute("aria-pressed")==="true"`,
+    );
+  }
   const providers = await js(
     'Array.from(document.querySelectorAll("[data-model-provider]"),b=>b.dataset.modelProvider)',
   );
