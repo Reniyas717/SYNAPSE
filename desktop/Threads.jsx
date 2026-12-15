@@ -1,10 +1,11 @@
+import Answer from './Answer'
 import {useEffect,useRef,useState} from 'react'
 import {ArrowUp,Plus,Paperclip,SlidersHorizontal,X,Square,MessagesSquare,GitCompare,Check,Terminal,Trash2} from 'lucide-react'
 const api=window.studio
 export const uid=()=>crypto.randomUUID()
 export const fresh=(role='builder')=>({id:uid(),role,messages:[],pins:[],input:'',model:''})
 const roles=['builder','architect','debugger','reviewer','tester','mentor','examiner','researcher']
-export function Threads({items,set,id,pick,mode,active,config,settings,review,command,record,signal,error}){
+export function Threads({items,set,id,pick,mode,active,config,settings,review,command,record}){
  const [busy,update]=useState({}),[projects,show]=useState(false)
  const scroll=useRef(null)
  const t=items.find(v=>v.id===id)||items[0]
@@ -17,10 +18,11 @@ export function Threads({items,set,id,pick,mode,active,config,settings,review,co
  }
  async function send(prompt=t.input){
  if(!prompt.trim()||busy[t.id])return
+ if(config.provider==='groq'&&!t.groqConsent&&!confirm('Send this conversation and its attached source files to Groq? This choice applies to this thread.'))return
  const started=Date.now(),sid=uid()
  update(o=>({...o,[t.id]:'Preparing context'}))
  const history=t.messages.filter(m=>!m.error).map(({role,content})=>({role,content}))
- change({messages:[...t.messages,{role:'user',content:prompt}],input:''})
+ change({groqConsent:t.groqConsent||config.provider==='groq',messages:[...t.messages,{role:'user',content:prompt}],input:''})
  try{
  const files=await Promise.all(t.pins.map(async path=>({path,content:path===active?.path?active.content:await api.read(path)})))
  const out=await api.run({id:t.id,role:t.role,mode,prompt,files,history,model:t.model})
@@ -43,7 +45,7 @@ export function Threads({items,set,id,pick,mode,active,config,settings,review,co
  <button onClick={()=>send(t.role==='examiner'?'Start my project viva.':'Review the attached code for edge cases.')}>{t.role==='examiner'?'Begin viva':'Check edge cases'} <ArrowUp/></button>
  <button onClick={()=>create('examiner')}>New project viva <Plus/></button></article>}
  {t.messages.map((m,i)=><article key={i} className={m.role+(m.error?' error':'')}><b>{m.role==='user'?'You':m.agent||'Studio'}</b>
- <div className="copy">{m.content}</div>
+ <div className="copy"><Answer content={m.content}/></div>
  {m.score!=null&&<strong>Viva · {m.score}/100</strong>}
  {m.edits?.map((edit,j)=><button key={j} className="outline" disabled={!!edit.decision} onClick={()=>review({...edit,thread:t.id,sid:m.sid,index:j})}>{edit.decision?<Check/>:<GitCompare/>}{edit.decision||'Review'} {edit.path}</button>)}
  {m.commands?.map(cmd=><button key={cmd} className="outline" onClick={()=>command(cmd)}><Terminal/>{cmd}</button>)}</article>)}

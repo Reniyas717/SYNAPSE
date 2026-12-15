@@ -89,3 +89,5 @@ button.primary:hover{background:#ffc372}
 .palette input{width:85%}
 .palette button:not(.close){width:100%;justify-content:flex-start}
 .toast{position:fixed;z-index:2000;bottom:38px;right:18px;max-width:460px;padding:12px;color:var(--text);background:var(--raised);box-shadow:0 9px 36px #0005;overflow-wrap:anywhere}
+
+.copy code{font:12px var(--mono);background:var(--raised);padding:2px 3px}.snippet{background:var(--bg);padding:10px;overflow:auto}.snippet code{background:transparent;white-space:pre}.snippet small{display:block;color:var(--muted);margin-bottom:8px}
