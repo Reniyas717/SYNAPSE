@@ -4,7 +4,7 @@ import { FitAddon } from "@xterm/addon-fit";
 import { Plus, X, Columns2 } from "lucide-react";
 const api = window.studio;
 const labels = { codex: "Codex", claude: "Claude Code", gemini: "Gemini CLI" };
-function Console({ session, visible, stop }) {
+export function Console({ session, visible, stop }) {
   const { id, name, model } = session;
   const host = useRef(null);
   useEffect(() => {
@@ -36,8 +36,7 @@ function Console({ session, visible, stop }) {
     const size = term.onResize(({ cols, rows }) =>
       api.cliResize(id, cols, rows),
     );
-    api
-      .cliStart(id, name, model, term.cols, term.rows)
+    (session.login?api.loginStart(id,name,term.cols,term.rows):api.cliStart(id, name, model, term.cols, term.rows))
       .catch((e) => term.writeln(e.message));
     term.focus();
     return () => {
@@ -54,7 +53,7 @@ function Console({ session, visible, stop }) {
       <div className="bar">
         <b>{labels[name]}</b>
         <div />
-        {model || "CLI default"}
+        {session.login?"Sign in":model || "CLI default"}
         <button aria-label={"Stop " + name} onClick={() => stop(id)}>
           <X />
         </button>

@@ -71,7 +71,7 @@ function manager(send, versionOnly = false) {
   }
   return {
     available: () => Object.fromEntries(tools.map((t) => [t, !!locate(t)])),
-    start(cwd, id, name, model, cols, rows) {
+    start(cwd, id, name, model, cols, rows, login=false) {
       if (running.has(id)) return;
       if (!/^[a-f0-9-]{36}$/.test(id) || running.size >= 8)
         throw Error("Use a fresh session or close an existing CLI.");
@@ -100,7 +100,7 @@ function manager(send, versionOnly = false) {
         spec.file,
         [
           ...spec.args,
-          ...(versionOnly ? ["--version"] : model ? ["--model", model] : []),
+          ...(versionOnly ? ["--version"] : login ? {codex:["login"],claude:["auth","login"],gemini:[]}[name] : model ? ["--model", model] : []),
         ],
         {
           cwd,

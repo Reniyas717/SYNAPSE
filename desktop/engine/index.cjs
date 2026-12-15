@@ -51,7 +51,7 @@ async function run(request, onEvent = () => {}) {
   for (let step = 0; step <= tools; step++) {
     signal?.throwIfAborted();
     onEvent("Waiting for " + provider + " · turn " + (step + 1));
-    const response = await complete(request, messages);
+    const response = await (request.via==="account"?require("./accounts.cjs").accountTurn:complete)(request, messages);
     signal?.throwIfAborted();
     if (!response.tool || response.tool === "final")
       return proposal(response, files, rights);

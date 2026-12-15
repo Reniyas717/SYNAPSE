@@ -58,6 +58,7 @@ function attach(root) {
 }
 function bind() {
   action("cliList", native.available);
+ action("loginStart",(id,name,cols,rows)=>native.start(app.getPath("userData"),id,name,"",cols,rows,true));
   action("cliStart", (...args) => native.start(here().root, ...args));
   action("cliStop", native.stop);
   action("cliWrite", native.write);
@@ -87,7 +88,8 @@ function bind() {
   action("arenaTest", (cwd) => require("./arena.cjs").test(here(), cwd));
   action("search", (q) => require("./search.cjs")(here(), q));
   action("git", (...args) => require("./git.cjs")(here().root, ...args));
-  action("settings", providers.settings);
+  action("models",require("./engine/models.cjs").directory(providers));
+ action("settings", providers.settings);
   action("configure", providers.configure);
   action("cloud", () => ({
     url: providers.settings().url || process.env.NEXT_PUBLIC_SUPABASE_URL || "",
@@ -110,7 +112,7 @@ function bind() {
   action("cancel", (id) => jobs.get(id)?.abort());
   action(
     "run",
-    async ({ id, role, prompt, mode, files, history, model, provider }) => {
+    async ({ id, role, prompt, mode, files, history, model, provider,via }) => {
       const p = here();
       if (jobs.has(id)) throw Error("Thread is busy");
       const controller = new AbortController();
@@ -118,7 +120,7 @@ function bind() {
       try {
         const config = providers.settings();
         provider ??= config.provider;
-        const apiKey = providers.key(provider);
+        const apiKey = via==="account"?undefined:providers.key(provider);
         const result = await run(
           {
             role,
@@ -127,7 +129,7 @@ function bind() {
             files,
             history,
             provider,
-            model: model || config.models[provider],
+            via,model: model || (via==="account"?"":config.models[provider]),
             apiKey,
             signal: controller.signal,
           },
