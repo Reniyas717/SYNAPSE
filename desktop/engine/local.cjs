@@ -19,7 +19,11 @@ function offline({role, prompt, history}, files, rights) {
   const trim = rights.canEdit && /\b(trim|remove|strip|clean)\b.*\btrailing (?:white\s*space|spaces|tabs)\b/i.test(prompt);
   for (const [path, text] of files) {
     const lines = text.split(/\r?\n/);
-    const names = [...text.matchAll(/\b(?:class|function|def|interface)\s+([\w$]+)/g)].slice(0, 6).map(m => m[1]);
+    const names = [];
+    for (const match of text.matchAll(/\b(?:class|function|def|interface)\s+([\w$]+)/g)) {
+      names.push(match[1]);
+      if (names.length >= 6) break;
+    }
     notes.push(path + " · " + lines.length + " lines" + (names.length ? " · " + names.join(", ") : ""));
     for (const [pattern, topic, question] of hints) {
       const line = lines.findIndex(value => pattern.test(value));
@@ -32,13 +36,16 @@ function offline({role, prompt, history}, files, rights) {
       [/\b(?:TODO|FIXME)\b/, "Follow up on the unfinished work marker."],
       [/\bdebugger\s*;?$/, "Check for a leftover debugger statement."],
       [/catch\s*(?:\([^)]*\))?\s*\{\s*\}/, "This empty catch may hide a failure."],
-      [/[ \t]+$/, "Trailing whitespace detected."],
+      [/[ \t]$/, "Trailing whitespace detected."],
     ]) {
       const line = lines.findIndex(value => pattern.test(value));
       if (line >= 0) findings.push(path + ":" + (line + 1) + " — " + note);
     }
     if (trim && text.length <= 80000 && edits.length < 8) {
-      const content = text.replace(/[ \t]+(?=\r?$)/gm, "");
+      const content = text.replace(/[ \t]+/g, (gap, start) => {
+        const next = text[start + gap.length];
+        return next === undefined || next === "\r" || next === "\n" ? "" : gap;
+      });
       if (content.trim() && content !== text) edits.push({path, content});
     }
   }
