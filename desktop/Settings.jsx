@@ -1,7 +1,7 @@
 import catalog from './engine/catalog.cjs'
 import { useState } from "react";
-export default function Settings({ config, save }) {
-  const [provider, pick] = useState(config.provider);
+export default function Settings({ config, save, initial }) {
+  const [provider, pick] = useState(initial||config.provider);
   return (
     <form
       className="settings"

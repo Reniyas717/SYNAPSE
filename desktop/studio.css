@@ -549,3 +549,7 @@ button.primary:hover {
   color: var(--muted);
   margin-bottom: 8px;
 }
+
+.modelPick{display:flex;align-items:center;gap:6px;margin-top:8px}
+.modelPick select,.modelPick input{flex:1;min-width:0;font-size:12px;padding:7px 4px;margin:0}
+.composer .connect{color:var(--accent);font-size:12px}

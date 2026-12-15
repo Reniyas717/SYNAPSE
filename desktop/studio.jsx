@@ -33,6 +33,7 @@ window.MonacoEnvironment = {
 const api = window.studio;
 const views = { Files, Search, Git: GitBranch, History };
 function Studio() {
+ const [preferred,prefer]=useState(null)
   const editor = useRef(),
     [project, choose] = useState(),
     [active, activate] = useState(null),
@@ -53,6 +54,7 @@ function Studio() {
     [diff, details] = useState(""),
     [ghost, challenge] = useState(null),
     [epoch, reset] = useState(0);
+  useEffect(()=>{if(!modal)prefer(null)},[modal])
   const error = (e) =>
     tell(
       (e.message || String(e)).replace(
@@ -405,7 +407,7 @@ function Studio() {
                 record,
                 error,
               }}
-              settings={() => display("settings")}
+              settings={p=>{prefer(p);display("settings")}}
               command={(cmd) => {
                 details(cmd);
                 display("command");
@@ -452,7 +454,7 @@ function Studio() {
               />
             )}
             {modal === "settings" && (
-              <Settings
+              <Settings initial={preferred}
                 config={config}
                 save={async (values) => {
                   try {
