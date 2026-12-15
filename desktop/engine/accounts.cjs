@@ -3,7 +3,7 @@ const os = require("node:os"),
   path = require("node:path"),
   fs = require("node:fs");
 const { locate } = require("../native.cjs");
-function environment() {
+function environment(profile) {
   const env = { ...process.env };
   for (const k in env)
     if (
@@ -12,19 +12,20 @@ function environment() {
       )
     )
       delete env[k];
+  if(profile) env.CODEX_HOME=require("./profiles.cjs").profileHome(profile);
   return env;
 }
 function invoke(
   name,
   args,
-  { input = "", cwd = os.tmpdir(), signal, timeout = 25000, onLine } = {},
+  { profile, input = "", cwd = os.tmpdir(), signal, timeout = 25000, onLine } = {},
 ) {
   const spec = locate(name);
   if (!spec) throw Error("Install " + name + " to use this account.");
   signal?.throwIfAborted();
   return new Promise((resolve, reject) => {
     const child = spawn(spec.file, [...spec.args, ...args], {
-      env: environment(),
+      env: environment(name==="codex" ? profile : undefined),
       cwd,
       windowsHide: true,
       stdio: "pipe",
@@ -109,7 +110,7 @@ function argsFor(name, model, cwd) {
     "--print=",
   ];
 }
-async function accountTurn({ provider, model, signal }, messages) {
+async function accountTurn({ provider, model, signal, profile }, messages) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "synapse-turn-"));
   try {
     const input =
@@ -125,7 +126,7 @@ async function accountTurn({ provider, model, signal }, messages) {
     const { code, out, err } = await invoke(
       provider === "gemini" ? "agy" : provider,
       argsFor(provider, model, dir),
-      { input: payload, cwd: dir, signal, timeout: 180000 },
+      { profile, input: payload, cwd: dir, signal, timeout: 180000 },
     );
     if (code !== 0) {
       const detail = /quota|rate.limit|usage.limit|capacity/i.test(out + err)

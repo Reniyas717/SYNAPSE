@@ -19,12 +19,12 @@ function parseGemini(output) {
     ...new Set([...output.matchAll(/^(gemini-[\w.-]+)\s+/gm)].map((m) => m[1])),
   ];
 }
-async function codexModels() {
+async function codexModels(profile) {
   const send = (method, id, params) =>
     JSON.stringify({ method, id, params }) + "\n";
   let models = [];
   await invoke("codex", ["app-server"], {
-    input: send("initialize", 1, {
+    profile, input: send("initialize", 1, {
       clientInfo: { name: "synapse_studio", version: "0.4.0" },
     }),
     onLine: ({ id, result }, child) => {
@@ -41,15 +41,15 @@ async function codexModels() {
   });
   return models;
 }
-async function account(name) {
+async function account(name,profile) {
   if (!locate(name === "gemini" ? "agy" : name))
     return { status: "Install", models: presets[name] };
   let ready = false,
     models = [];
   if (name === "codex") {
-    const { code } = await invoke(name, ["login", "status"]);
+    const { code } = await invoke(name, ["login", "status"],{profile});
     ready = code === 0;
-    if (ready) models = await codexModels().catch(() => []);
+    if (ready) models = await codexModels(profile).catch(() => []);
   } else if (name === "claude") {
     const { out } = await invoke(name, ["auth", "status", "--json"]);
     ready = JSON.parse(out).loggedIn === true;
