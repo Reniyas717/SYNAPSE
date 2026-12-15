@@ -8,6 +8,7 @@ import React, {
 import {
   FileCode2,
   FilePlus2,
+  WrapText,
   Save,
   SquareTerminal,
   X,
@@ -28,6 +29,11 @@ export default forwardRef(function Editor(
   ref,
 ) {
   useTheme();
+  const [wrap, setWrap] = useState(localStorage.wordWrap !== "off");
+  function toggleWrap() {
+    localStorage.wordWrap = wrap ? "off" : "on";
+    setWrap(!wrap);
+  }
   const docs = useRef([]),
     busy = useRef(false),
     dialog = useRef(null);
@@ -149,7 +155,24 @@ export default forwardRef(function Editor(
   }));
   useEffect(() => {
     function keys(e) {
-      if ((!e.ctrlKey && !e.metaKey) || e.altKey || dialog.current?.open)
+      if (
+        e.altKey &&
+        !e.ctrlKey &&
+        e.key.toLowerCase() === "z" &&
+        !proposal &&
+        active &&
+        e.target.closest?.(".se-root") &&
+        !e.target.closest("dialog,.se-shell")
+      ) {
+        e.preventDefault();
+        toggleWrap();
+        return;
+      }
+      if (
+        (!e.ctrlKey && !e.metaKey) ||
+        e.altKey ||
+        document.querySelector("dialog[open]")
+      )
         return;
       if (e.key === "Tab" && docs.current.length && !proposal) {
         e.preventDefault();
@@ -250,6 +273,15 @@ export default forwardRef(function Editor(
           <Save />
         </button>
         <button
+          aria-pressed={wrap}
+          aria-label="Word wrap"
+          title="Word wrap (Alt+Z)"
+          disabled={!!proposal}
+          onClick={toggleWrap}
+        >
+          <WrapText />
+        </button>
+        <button
           aria-pressed={terminal}
           aria-label="Toggle terminal"
           title="Toggle terminal (Ctrl+`)"
@@ -278,7 +310,7 @@ export default forwardRef(function Editor(
           dirty={dirty(lookup(proposal.path))}
         />
       ) : active ? (
-        <Source doc={active} line={line} changed={publish} />
+        <Source wrap={wrap} doc={active} line={line} changed={publish} />
       ) : (
         <div className="se-empty">
           <CodeXml size={36} strokeWidth={1.35} />

@@ -1,4 +1,5 @@
 import { Picker } from "./Models";
+import { AgentDock, DialogLayer, ExpandButton } from "./Layout";
 import Native from "./Native";
 import { createRoot } from "react-dom/client";
 import { useRef, useEffect, useState } from "react";
@@ -33,6 +34,15 @@ window.MonacoEnvironment = {
   getWorkerUrl: () => new URL("worker.js", location.href).href,
 };
 const api = window.studio;
+const titles = {
+  settings: "Accounts and models",
+  arena: "Agent Arena",
+  study: "Study history",
+  diff: "Git changes",
+  command: "Review shell command",
+  preview: "Local preview",
+  palette: "Commands",
+};
 const views = { Files, Search, Git: GitBranch, History };
 function Studio() {
   const [picking, openModels] = useState(false);
@@ -189,7 +199,7 @@ function Studio() {
   }
   useEffect(() => {
     function keys(e) {
-      if (e.key === "Escape") display("");
+      if (document.querySelector("dialog[open]")) return;
       if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "p") {
         e.preventDefault();
         display("palette");
@@ -244,6 +254,7 @@ function Studio() {
       <Icon />
     </button>
   );
+  const thread = items.find((row) => row.id === id) || items[0];
   const [filter, query] = useState("");
   return (
     <div className="app">
@@ -283,7 +294,7 @@ function Studio() {
             {!ghost && icon(Swords, "Agent Arena", () => display("arena"))}
             {icon(Globe, "Preview local app", () => display("preview"))}
             {icon(SquareTerminal, "Terminal", () => shell(!terminal), terminal)}
-            {icon(PanelRight, "Agents", () => chat(!right), right)}
+            {!ghost && icon(PanelRight, "Agents", () => chat(!right), right)}
           </>
         )}
         {icon(Command, "Commands · Ctrl+Shift+P", () => display("palette"))}
@@ -400,10 +411,7 @@ function Studio() {
               onDecision={decide}
             />
           </section>
-          <div
-            className={"agents" + (native ? " wide" : "")}
-            hidden={!right || !!ghost}
-          >
+          <AgentDock native={native} hidden={!right || !!ghost}>
             <div className="agentSwitcher">
               <button
                 aria-pressed={!native}
@@ -448,7 +456,7 @@ function Studio() {
                 }}
               />
             </div>
-          </div>
+          </AgentDock>
         </main>
       )}
       <footer className="status">
@@ -458,9 +466,12 @@ function Studio() {
           ? "Ghost mode"
           : native && project
             ? "Native CLI"
-            : "Default: " +
-              (JSON.parse(localStorage.studioChoice || "{}").provider ||
-                config.provider)}
+            : project && thread
+              ? "Agent ? " +
+                (thread.model || thread.provider || config.provider)
+              : "Default: " +
+                (JSON.parse(localStorage.studioChoice || "{}").provider ||
+                  config.provider)}
       </footer>
       {picking && (
         <Picker
@@ -479,173 +490,176 @@ function Studio() {
         />
       )}
       {modal && (
-        <div
+        <DialogLayer
+          key={modal}
           className="overlay"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) display("");
-          }}
+          label={titles[modal]}
+          close={() => display("")}
         >
-          <section
-            className={"sheet " + modal}
-            role="dialog"
-            aria-label={modal}
-          >
-            <button
-              className="close"
-              aria-label="Close"
-              onClick={() => display("")}
-            >
-              <X />
-            </button>
-            {modal === "arena" && (
-              <Arena
-                settings={(p) => {
-                  prefer(p);
-                  display("settings");
-                }}
-                {...{ active, config, mode, record, error }}
-                review={(edit) => {
-                  review(edit);
-                  display("");
-                }}
-              />
-            )}
-            {modal === "settings" && (
-              <Settings
-                openModels={() => {
-                  display("");
-                  openModels(true);
-                }}
-                initial={preferred}
-                config={config}
-                save={async (values) => {
-                  try {
-                    settings(await api.configure(values));
-                    api.models(values.provider, true).catch(error);
-                    if (values.defaultAPI)
-                      localStorage.removeItem("studioChoice");
-                    display("");
-                  } catch (e) {
-                    error(e);
-                  }
-                }}
-              />
-            )}
-            {modal === "study" && (
-              <>
-                <h2>Study history</h2>
-                <Study
-                  sessions={sessions || []}
-                  onGhost={(concept) => {
-                    if (!project) return tell("Open a project first");
-                    review(null);
-                    challenge({
-                      started: Date.now(),
-                      edits: 0,
-                      concept: concept || "Independent work",
-                    });
-                    display("");
-                  }}
-                />
-              </>
-            )}
-            {modal === "preview" && (
-              <form
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  try {
-                    await api.preview(e.target.elements.url.value);
-                    display("");
-                  } catch (e) {
-                    error(e);
-                  }
-                }}
+          <section className={"sheet " + modal}>
+            <div className="sheetTools">
+              <h2>{titles[modal]}</h2>
+              <ExpandButton />
+              <button
+                className="close"
+                aria-label="Close"
+                onClick={() => display("")}
               >
-                <h2>Local preview</h2>
-                <input
-                  name="url"
-                  defaultValue="http://localhost:3000"
-                  autoFocus
-                />
-                <button className="primary">Open preview</button>
-              </form>
-            )}
-            {modal === "command" && (
-              <>
-                <h2>Review shell command</h2>
-                <pre>{diff}</pre>
-                <p>
-                  Runs with your account permissions in {project.root}. Check
-                  the full command first.
-                </p>
-                <button
-                  className="primary"
-                  onClick={async () => {
-                    await api.terminalStart(90, 20);
-                    shell(true);
-                    display("");
-                    await api.terminalWrite(diff + "\r");
-                  }}
-                >
-                  Run command
+                <X />
+              </button>
+            </div>
+            <div className="sheetContent">
+              {notice && (
+                <button role="alert" className="error" onClick={() => tell("")}>
+                  {notice}
                 </button>
-              </>
-            )}
-            {modal === "diff" && (
-              <>
-                <h2>Git changes</h2>
-                <pre>{diff}</pre>
-                {!ghost && (
-                  <button
-                    className="primary"
-                    onClick={() => {
-                      const row = {
-                        ...fresh("mentor"),
-                        input:
-                          "Explain this Git change and its tradeoffs.\n" +
-                          diff.slice(0, 10000),
-                      };
-                      set([row, ...items]);
-                      pick(row.id);
-                      chat(true);
+              )}
+              {modal === "arena" && (
+                <Arena
+                  settings={(p) => {
+                    prefer(p);
+                    display("settings");
+                  }}
+                  {...{ active, config, mode, record, error }}
+                  review={(edit) => {
+                    review(edit);
+                    display("");
+                  }}
+                />
+              )}
+              {modal === "settings" && (
+                <Settings
+                  openModels={() => {
+                    display("");
+                    openModels(true);
+                  }}
+                  initial={preferred}
+                  config={config}
+                  save={async (values) => {
+                    try {
+                      settings(await api.configure(values));
+                      api.models(values.provider, true).catch(error);
+                      if (values.defaultAPI)
+                        localStorage.removeItem("studioChoice");
+                      display("");
+                    } catch (e) {
+                      error(e);
+                    }
+                  }}
+                />
+              )}
+              {modal === "study" && (
+                <>
+                  <Study
+                    sessions={sessions || []}
+                    onGhost={(concept) => {
+                      if (!project) return tell("Open a project first");
+                      review(null);
+                      challenge({
+                        started: Date.now(),
+                        edits: 0,
+                        concept: concept || "Independent work",
+                      });
                       display("");
                     }}
+                  />
+                </>
+              )}
+              {modal === "preview" && (
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    try {
+                      await api.preview(e.target.elements.url.value);
+                      display("");
+                    } catch (e) {
+                      error(e);
+                    }
+                  }}
+                >
+                  <input
+                    name="url"
+                    defaultValue="http://localhost:3000"
+                    autoFocus
+                  />
+                  <button className="primary">Open preview</button>
+                </form>
+              )}
+              {modal === "command" && (
+                <>
+                  <pre>{diff}</pre>
+                  <p>
+                    Runs with your account permissions in {project.root}. Check
+                    the full command first.
+                  </p>
+                  <button
+                    className="primary"
+                    onClick={async () => {
+                      await api.terminalStart(90, 20);
+                      shell(true);
+                      display("");
+                      await api.terminalWrite(diff + "\r");
+                    }}
                   >
-                    Draft explanation request
+                    Run command
                   </button>
-                )}
-              </>
-            )}
-            {modal === "palette" && (
-              <>
-                <input
-                  autoFocus
-                  placeholder="Find a command"
-                  onChange={(e) => query(e.target.value)}
-                  value={filter}
-                />
-                {Object.entries(actions)
-                  .filter(([v]) =>
-                    v.toLowerCase().includes(filter.toLowerCase()),
-                  )
-                  .map(([v, fn]) => (
+                </>
+              )}
+              {modal === "diff" && (
+                <>
+                  <pre>{diff}</pre>
+                  {!ghost && (
                     <button
-                      key={v}
+                      className="primary"
                       onClick={() => {
+                        const row = {
+                          ...fresh("mentor"),
+                          input:
+                            "Explain this Git change and its tradeoffs.\n" +
+                            diff.slice(0, 10000),
+                        };
+                        set([row, ...items]);
+                        pick(row.id);
+                        chat(true);
                         display("");
-                        query("");
-                        fn();
                       }}
                     >
-                      {v}
+                      Draft explanation request
                     </button>
-                  ))}
-              </>
-            )}
+                  )}
+                </>
+              )}
+              {modal === "palette" && (
+                <>
+                  <input
+                    autoFocus
+                    placeholder="Find a command"
+                    onChange={(e) => query(e.target.value)}
+                    value={filter}
+                  />
+                  {Object.entries(actions)
+                    .filter(([v]) =>
+                      v.toLowerCase().includes(filter.toLowerCase()),
+                    )
+                    .map(([v, fn]) => (
+                      <button
+                        key={v}
+                        onClick={() => {
+                          display("");
+                          query("");
+                          fn();
+                        }}
+                      >
+                        {v}
+                      </button>
+                    ))}
+                </>
+              )}
+            </div>
           </section>
-        </div>
+        </DialogLayer>
       )}
-      {notice && (
+      {notice && !modal && (
         <button className="toast" role="alert" onClick={() => tell("")}>
           {notice}
         </button>

@@ -28,7 +28,8 @@ module.exports = async ({ win, app, dialog }) => {
     await js(el + ".click()");
   };
   const shot = async (name) => {
-    await pause(600);
+    await win.webContents.capturePage();
+    await pause(650);
     fs.writeFileSync(
       path.join(__dirname, "dist", name + ".png"),
       (await win.webContents.capturePage()).toPNG(),
@@ -37,6 +38,117 @@ module.exports = async ({ win, app, dialog }) => {
   await click(".welcome .primary");
   await click('.tree button[title="search.js"]');
   await wait('!!document.querySelector(".monaco-editor")');
+  const bg =
+    'getComputedStyle(document.querySelector(".monaco-editor-background")).backgroundColor';
+  await click('[aria-label="Theme"]');
+  await pause(350);
+  console.log("editor light", await js(bg));
+  await shot("dock-light");
+  assert.equal(await js(bg), "rgb(255, 255, 255)");
+  await click('[aria-label="Word wrap"]');
+  await wait('localStorage.wordWrap==="off"');
+  await click('[aria-label="Word wrap"]');
+  await wait('localStorage.wordWrap==="on"');
+  const panelWidth = () => js('document.querySelector(".agents").offsetWidth');
+  const initial = await panelWidth();
+  const resizeKey = (key) =>
+    js(
+      `document.querySelector(".dockGrip").dispatchEvent(new KeyboardEvent("keydown",{key:"${key}",bubbles:true}))`,
+    );
+  const { x, y } = await js(
+    '(()=>{const rect=document.querySelector(".dockGrip").getBoundingClientRect();return {x:Math.round(rect.left+4),y:Math.round(rect.top+90)}})()',
+  );
+  console.log(
+    "hit",
+    x,
+    y,
+    await js(`document.elementFromPoint(${x},${y})?.className`),
+  );
+  win.webContents.debugger.attach();
+  try {
+    for (const [type, left, buttons] of [
+      ["mouseMoved", x, 0],
+      ["mousePressed", x, 1],
+      ["mouseMoved", x - 80, 1],
+      ["mouseReleased", x - 80, 0],
+    ]) {
+      await win.webContents.debugger.sendCommand("Input.dispatchMouseEvent", {
+        type,
+        x: left,
+        y,
+        button: "left",
+        buttons,
+        clickCount: 1,
+      });
+      await pause(100);
+    }
+  } finally {
+    win.webContents.debugger.detach();
+  }
+  console.log("drag", initial, await panelWidth());
+  assert.ok(Math.abs((await panelWidth()) - initial - 80) <= 2);
+  await resizeKey("Enter");
+  await pause(100);
+  await resizeKey("ArrowLeft");
+  await pause(120);
+  assert.equal(await panelWidth(), initial + 16);
+  await click('[aria-label="Agents"]');
+  await click('[aria-label="Agents"]');
+  assert.equal(await panelWidth(), initial + 16);
+  await resizeKey("Enter");
+  win.setSize(1000, 640);
+  await pause(500);
+  await resizeKey("End");
+  await pause(250);
+  await shot("dock-small");
+  await click('[aria-label="Agent Arena"]');
+  await wait('!!document.querySelector(".arena .modelButton")');
+  await click(".arena .modelButton");
+  await wait('!!document.querySelector(".modelShade[open]")');
+  await js(
+    'document.querySelector(".modelSearch input").dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}))',
+  );
+  await wait(
+    '!document.querySelector(".modelShade") && !!document.querySelector(".overlay[open]")',
+  );
+  await click(".sheet .close");
+  console.log(
+    "layout",
+    await js(
+      'JSON.stringify([innerWidth,...[".app",".work",".middle",".agents",".modelButton"].map(s=>{const b=document.querySelector(s).getBoundingClientRect();return [b.x,b.width,b.right]})])',
+    ),
+  );
+  assert.ok(
+    await js(
+      'document.querySelector(".agents").getBoundingClientRect().right<=innerWidth+1',
+    ),
+  );
+  assert.ok(
+    await js(
+      'document.querySelector(".middle").clientWidth>=295 && document.querySelector(".modelButton").getBoundingClientRect().bottom<innerHeight',
+    ),
+  );
+  await click('[aria-label="Settings"]');
+  await shot("settings-small");
+  await click(".sheet .expandSheet");
+  await pause(120);
+  assert.ok(
+    await js('document.querySelector(".sheet").clientWidth>innerWidth-60'),
+  );
+  await click(".sheet .expandSheet");
+  await click("form.settings .outline");
+  await click(".modelSheet .expandSheet");
+  await pause(150);
+  assert.ok(
+    await js('document.querySelector(".modelSheet").clientWidth>innerWidth-60'),
+  );
+  await click('[title="Close models"]');
+  await resizeKey("Enter");
+  win.setSize(1480, 940);
+  await click('[aria-label="Theme"]');
+  await pause(350);
+  assert.equal(await js(bg), "rgb(17, 18, 17)");
+  console.log("PASS editor themes, dock sizing and dialog expansion");
   await click('[title="Attach active file"]');
   await js(
     `const input=document.querySelector('.composer textarea');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(input,'remove trailing spaces');input.dispatchEvent(new Event('input',{bubbles:true}));true`,

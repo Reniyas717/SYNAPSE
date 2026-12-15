@@ -10,7 +10,8 @@ export function useTheme() {
       const color = getComputedStyle(root);
       const bg = color.getPropertyValue("--bg").trim();
       const text = color.getPropertyValue("--text").trim();
-      editor.defineTheme("synapse", {
+      const name = light ? "synapse-light" : "synapse-dark";
+      editor.defineTheme(name, {
         base: light ? "vs" : "vs-dark",
         inherit: true,
         colors: {
@@ -37,7 +38,7 @@ export function useTheme() {
           { token: "key", foreground: light ? "165374" : "92CFE1" },
         ],
       });
-      editor.setTheme("synapse");
+      editor.setTheme(name);
     };
     sync();
     const observer = new MutationObserver(sync);

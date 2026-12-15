@@ -1,3 +1,4 @@
+import { DialogLayer, ExpandButton } from "./Layout";
 import Usage from "./Usage";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
@@ -73,6 +74,7 @@ export function Picker({ value, choose, config, close, settings }) {
   }
   function keydown(e) {
     if (e.key === "Escape") {
+      e.preventDefault();
       e.stopPropagation();
       if (login) finish();
       else close();
@@ -99,20 +101,14 @@ export function Picker({ value, choose, config, close, settings }) {
   let matches = 0;
   const pending = order.some((id) => !groups[id]);
   return createPortal(
-    <div
+    <DialogLayer
       className="modelShade"
-      onClick={(e) => e.stopPropagation()}
-      onMouseDown={(e) => {
-        if (e.currentTarget === e.target && !login) close();
+      label="Choose model"
+      close={() => {
+        if (!login) close();
       }}
     >
-      <section
-        ref={ref}
-        className="modelSheet"
-        role="dialog"
-        aria-label="Choose model"
-        onKeyDown={keydown}
-      >
+      <section ref={ref} className="modelSheet" onKeyDown={keydown}>
         {login ? (
           <>
             <div className="modelHeader">
@@ -135,6 +131,7 @@ export function Picker({ value, choose, config, close, settings }) {
               >
                 <RefreshCw />
               </button>
+              <ExpandButton />
               <button title="Close models" onClick={close}>
                 <X />
               </button>
@@ -332,7 +329,7 @@ export function Picker({ value, choose, config, close, settings }) {
           </>
         )}
       </section>
-    </div>,
+    </DialogLayer>,
     document.body,
   );
 }
@@ -366,7 +363,7 @@ export default function ModelButton({
               (config.profileNames?.[value.profile] || "Account unavailable")
             : ""}
         </span>
-        <b>{pretty(model)}</b>
+        {provider !== "local" && <b>{pretty(model)}</b>}
         <ChevronDown />
       </button>
       {open && (

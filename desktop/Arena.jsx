@@ -109,7 +109,6 @@ export default function Arena({
   if (!active) return <p>Open a file to compare two approaches.</p>;
   return (
     <>
-      <h2>Agent Arena</h2>
       <p>
         Compare two providers on {active.path}. Each test runs in a separate
         worktree. Review patches before applying them.

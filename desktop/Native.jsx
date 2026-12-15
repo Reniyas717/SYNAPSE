@@ -22,6 +22,20 @@ export function Console({ session, visible, stop }) {
         cursor: "#ffb345",
       },
     });
+    const sync = () => {
+      const css = getComputedStyle(document.documentElement);
+      term.options.theme = {
+        background: css.getPropertyValue("--bg").trim(),
+        foreground: css.getPropertyValue("--text").trim(),
+        cursor: css.getPropertyValue("--accent").trim(),
+      };
+    };
+    sync();
+    const theme = new MutationObserver(sync);
+    theme.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
     const fit = new FitAddon();
     term.loadAddon(fit);
     term.open(host.current);
@@ -47,6 +61,7 @@ export function Console({ session, visible, stop }) {
     term.focus();
     return () => {
       observer.disconnect();
+      theme.disconnect();
       off();
       input.dispose();
       size.dispose();

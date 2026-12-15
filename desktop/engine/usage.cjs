@@ -66,7 +66,7 @@ async function readQuota(name, profile) {
   await invoke("codex", ["app-server"], {
     profile,
     input: send("initialize", 1, {
-      clientInfo: { name: "synapse_studio", version: "0.4.4" },
+      clientInfo: { name: "synapse_studio", version: "0.5.0" },
     }),
     onLine: ({ id, result }, p) => {
       if (id === 1)

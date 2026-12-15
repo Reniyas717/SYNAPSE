@@ -1,7 +1,7 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { editor, options } from "./monaco";
 
-export default function Source({ doc, line, changed }) {
+export default function Source({ doc, line, changed, wrap }) {
   const host = useRef(null),
     instance = useRef(null),
     cb = useRef(changed);
@@ -25,6 +25,9 @@ export default function Source({ doc, line, changed }) {
       view.dispose();
     };
   }, [doc]);
+  useLayoutEffect(() => {
+    instance.current.updateOptions({ wordWrap: wrap ? "on" : "off" });
+  }, [doc, wrap]);
   useLayoutEffect(() => {
     if (!line?.number) return;
     const view = instance.current;

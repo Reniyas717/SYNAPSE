@@ -61,6 +61,8 @@ export function modelFor(path, content, scheme = "workspace") {
 
 export const options = {
   automaticLayout: true,
+  wordWrap: "on",
+  wrappingIndent: "indent",
   fontFamily: '"Geist Mono Variable", Consolas, monospace',
   fontSize: 13,
   lineHeight: 22,

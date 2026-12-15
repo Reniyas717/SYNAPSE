@@ -10,7 +10,6 @@ export default function Settings({ config, save, initial, openModels }) {
         save(Object.fromEntries(new FormData(e.target)));
       }}
     >
-      <h2>Accounts and models</h2>
       <button type="button" className="outline" onClick={openModels}>
         Browse models and sign in
       </button>

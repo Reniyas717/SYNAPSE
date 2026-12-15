@@ -4,6 +4,8 @@ import Answer from "./Answer";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowUp,
+  FileCode2,
+  ChevronDown,
   Plus,
   Paperclip,
   SlidersHorizontal,
@@ -67,6 +69,11 @@ export function Threads({
   useEffect(() => {
     if (scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight;
   }, [t?.messages, id, busy]);
+  useEffect(() => {
+    scroll.current?.previousElementSibling
+      ?.querySelector('[aria-pressed="true"]')
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [id]);
   function create(role = "builder") {
     const row = fresh(role);
     set((prev) => [row, ...prev]);
@@ -157,9 +164,13 @@ export function Threads({
   return (
     <section className="threads">
       <div className="bar">
-        <button onClick={() => show(!projects)} title="All conversations">
+        <button
+          aria-expanded={projects}
+          onClick={() => show(!projects)}
+          title="All conversations"
+        >
           <MessagesSquare />
-          Threads · {items.length}
+          Threads · {items.length} <ChevronDown size={14} />
         </button>
         <div />
         <button title="New thread" onClick={() => create()}>
@@ -200,7 +211,7 @@ export function Threads({
           ))}
         </div>
       )}
-      <div className="threadStrip">
+      <div className="threadStrip" hidden={items.length < 2}>
         {items.map((v) => (
           <button
             key={v.id}
@@ -209,8 +220,9 @@ export function Threads({
             onClick={() => pick(v.id)}
           >
             {busy[v.id] ? "◉ " : ""}
-            {v.role} / {catalog[v.provider || config.provider].name}{" "}
-            {items.length - items.indexOf(v)}
+            {v.messages.length
+              ? title(v)
+              : v.role + " " + (items.length - items.indexOf(v))}
           </button>
         ))}
       </div>
@@ -220,7 +232,7 @@ export function Threads({
             <h2>
               {t.role === "examiner"
                 ? "Defend your code"
-                : "Start a conversation"}
+                : "Ask your " + t.role}
             </h2>
             <p>
               {provider === "local"
@@ -233,8 +245,18 @@ export function Threads({
                         "Account unavailable") +
                       ")"
                     : "") +
-                  ". Save other tabs before attaching them."}
+                  "."}
             </p>
+            {active && !t.pins.includes(active.path) && (
+              <button
+                title={"Attach " + active.path}
+                onClick={() => change({ pins: [...t.pins, active.path] })}
+              >
+                <FileCode2 />
+                <span>Attach {active.path.split("/").pop()}</span>
+                <Plus />
+              </button>
+            )}
             <button
               onClick={() =>
                 send(
@@ -335,15 +357,13 @@ export function Threads({
               <option key={r}>{r}</option>
             ))}
           </select>
-          <button
-            className="provider"
-            title="Provider settings"
-            onClick={() => settings()}
-          >
-            <SlidersHorizontal />
-          </button>
+          <span className="sendHint">Enter to send</span>
           {busy[t.id] ? (
-            <button title="Stop agent" onClick={() => api.cancel(t.id)}>
+            <button
+              className="stopAgent"
+              title="Stop agent"
+              onClick={() => api.cancel(t.id)}
+            >
               <Square />
             </button>
           ) : (

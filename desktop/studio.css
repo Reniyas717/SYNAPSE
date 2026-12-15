@@ -10,7 +10,7 @@
   color-scheme: dark;
 }
 :root[data-theme="light"] {
-  --bg: #fff;
+  --bg: #ffffff;
   --panel: #f6f6f3;
   --raised: #e7e8e3;
   --line: #d7d8d3;
@@ -35,6 +35,7 @@ body {
 .app {
   display: grid;
   height: 100vh;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 48px minmax(0, 1fr) 24px;
 }
 :where(button, input, select, textarea) {
@@ -203,6 +204,7 @@ button.primary:hover {
   margin-right: 6px;
 }
 .work {
+  min-width: 0;
   align-items: stretch;
   min-height: 0;
 }
@@ -329,7 +331,9 @@ button.primary:hover {
   display: flex;
 }
 .agents {
-  width: clamp(310px, 27vw, 540px);
+  position: relative;
+  flex: none;
+  min-width: 0;
 }
 .threads {
   height: 100%;
@@ -360,12 +364,14 @@ button.primary:hover {
 }
 .threadStrip button {
   flex: none;
-  text-transform: capitalize;
+  max-width: min(210px, 65%);
+  display: block;
+  text-align: left;
   font-size: 12px;
 }
 .talk {
   flex: 1;
-  padding: 18px;
+  padding: 16px 20px;
   overflow-wrap: anywhere;
   line-height: 1.55;
 }
@@ -373,11 +379,19 @@ button.primary:hover {
   margin: 0 0 24px;
 }
 .blank {
-  padding-top: 22px;
+  padding-top: clamp(0px, 6vh, 64px);
+  max-width: 460px;
+  margin-inline: auto;
 }
 .blank button {
-  padding-left: 0;
-  color: var(--accent);
+  width: 100%;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  padding: 10px 2px;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
   display: flex;
 }
 .talk .user {
@@ -404,16 +418,22 @@ button.primary:hover {
 .composer {
   padding: 9px;
   margin: 10px;
+  flex: none;
+  max-height: 55%;
+  overflow: auto;
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 10px;
 }
 .composer:focus-within {
-  border-color: var(--muted);
+  border-color: var(--accent);
 }
 .composer textarea {
-  height: 88px;
-  resize: none;
+  field-sizing: content;
+  min-height: 60px;
+  max-height: 22vh;
+  line-height: 1.5;
+  resize: vertical;
   display: block;
   width: 100%;
   outline: 0;
@@ -448,11 +468,20 @@ button.primary:hover {
   max-width: 100%;
   overflow: hidden;
 }
-.overlay {
+.overlay[open],
+.modelShade[open] {
   position: fixed;
+  margin: 0;
+  border: none;
+  padding: 0;
+  color: var(--text);
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
   inset: 0;
   z-index: 1000;
-  background: #0008;
+  background: #090c1166;
   display: grid;
   place-items: center;
 }
@@ -462,10 +491,10 @@ button.primary:hover {
   border: 1px solid var(--line);
   border-radius: 12px;
   box-shadow: 0 24px 80px #0004;
-  padding: 24px;
+  display: flex;
+  flex-direction: column;
   position: relative;
-  max-height: 85vh;
-  overflow: auto;
+  overflow: hidden;
 }
 .sheet.arena form,
 .pair {
@@ -493,11 +522,7 @@ button.primary:hover {
 .sheet.diff {
   width: min(900px, 90vw);
 }
-.sheet > .close {
-  position: absolute;
-  right: 12px;
-  top: 12px;
-}
+
 .settings label {
   display: block;
   margin-bottom: 16px;
@@ -511,9 +536,9 @@ button.primary:hover {
   margin: 7px 0;
 }
 .palette input {
-  width: 85%;
+  width: 100%;
 }
-.palette button:not(.close) {
+.palette .sheetContent button {
   width: 100%;
   justify-content: flex-start;
 }
@@ -588,9 +613,7 @@ button.primary:hover {
   background: var(--raised);
   color: var(--text);
 }
-.agents.wide {
-  width: min(54vw, 1060px);
-}
+
 .agentBody,
 .native {
   height: calc(100% - 38px);
@@ -613,7 +636,7 @@ button.primary:hover {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .cliHost {
-  background: #101110;
+  background: var(--bg);
   flex: 1;
   min-height: 0;
   min-width: 0;
@@ -660,4 +683,222 @@ button.primary:hover {
 .sheet.arena label > * {
   min-width: 0;
   width: 100%;
+}
+.dockGrip {
+  position: absolute;
+  inset: 0 auto 0 -4px;
+  width: 9px;
+  cursor: col-resize;
+  z-index: 10;
+  user-select: none;
+  touch-action: none;
+}
+.dockGrip::after {
+  content: "";
+  display: block;
+  position: absolute;
+  left: 3px;
+  top: calc(50% - 21px);
+  height: 42px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--muted);
+  opacity: 0.5;
+}
+.dockGrip:is(:hover, :focus-visible, :active)::after {
+  top: 0;
+  height: 100%;
+  opacity: 1;
+  background: var(--accent);
+}
+.work:has(.dockGrip:active) {
+  user-select: none;
+  cursor: col-resize;
+}
+.agents {
+  container-type: inline-size;
+}
+.threadStrip[hidden] {
+  display: none;
+}
+.threads .bar {
+  padding-inline: 6px;
+}
+.threads .bar button:first-child {
+  color: var(--text);
+  font-weight: 550;
+}
+.agentSwitcher button[aria-pressed="true"] {
+  background: var(--bg);
+  box-shadow:
+    0 1px 3px #0002,
+    inset 0 0 0 1px var(--line);
+  font-weight: 550;
+}
+.talk .blank {
+  margin-inline: auto;
+}
+.blank h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.blank p {
+  margin: 6px 0 18px;
+}
+.blank button svg {
+  color: var(--muted);
+}
+.blank button:hover,
+.blank button:hover svg {
+  color: var(--accent);
+}
+.blank button span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.controls .sendHint {
+  font-size: 11px;
+  color: var(--muted);
+  margin-left: auto;
+}
+.controls :is(.stopAgent, button.primary) {
+  margin-left: 5px;
+  border-radius: 7px;
+}
+.controls .stopAgent {
+  color: var(--accent);
+}
+.pins {
+  max-height: 65px;
+  overflow: auto;
+  gap: 4px;
+}
+.pins:not(:empty) {
+  margin-bottom: 6px;
+}
+@container (max-width:365px) {
+  .controls .sendHint {
+    font-size: 0;
+  }
+  .talk {
+    padding: 12px;
+  }
+  .composer .modelButton {
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  .composer .modelButton span {
+    width: 100%;
+    text-align: left;
+  }
+  .composer .modelButton b {
+    text-align: left;
+  }
+}
+.sheet,
+.modelSheet {
+  resize: both;
+  max-width: calc(100vw - 36px);
+  max-height: calc(100vh - 36px);
+  min-width: min(390px, 90vw);
+  min-height: min(180px, 80vh);
+}
+.sheet:is(.study, .arena, .diff),
+.modelSheet {
+  min-width: min(610px, 90vw);
+  min-height: min(390px, 80vh);
+}
+:is(.sheet, .modelSheet):has(.expandSheet[aria-pressed="true"]) {
+  width: calc(100vw - 36px) !important;
+  height: calc(100vh - 36px) !important;
+  resize: none;
+}
+.sheetTools {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 7px 9px;
+  flex: none;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+.sheetContent {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 18px 22px 24px;
+  overflow-wrap: anywhere;
+}
+.sheetTools h2 {
+  color: var(--text);
+  font-size: 16px;
+  margin: 4px auto 4px 12px;
+  letter-spacing: -0.02em;
+}
+.sheetTools {
+  align-items: center;
+}
+.modelButton svg {
+  margin-left: auto;
+}
+.se-row button[aria-label="Word wrap"][aria-pressed="true"] {
+  color: var(--accent);
+}
+@media (max-height: 700px) {
+  .blank {
+    padding-top: 0;
+  }
+  .talk .blank {
+    margin-bottom: 0;
+  }
+}
+.sheet.arena form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.sheet.arena form > div {
+  min-width: 0;
+}
+
+.sheet .settings summary {
+  cursor: pointer;
+  padding: 12px 0;
+  font-weight: 550;
+}
+.sheet .settings details {
+  border-top: 1px solid var(--line);
+}
+.sheet .settings .outline {
+  margin: 0 0 16px;
+}
+.modelLine :is(select, small) {
+  max-width: 42%;
+  overflow-wrap: anywhere;
+}
+.modelLine button:first-child,
+.usageRow > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.modelGroup {
+  flex-wrap: wrap;
+}
+.modelSheet .modelHeader,
+.modelSearch,
+.modelHint {
+  flex: none;
+}
+.modelList {
+  min-height: 0;
+  scroll-padding-top: 46px;
+}
+.modelSheet .modelHeader button:focus-visible,
+.dockGrip:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.overlay::backdrop,
+.modelShade::backdrop {
+  background: transparent;
 }
