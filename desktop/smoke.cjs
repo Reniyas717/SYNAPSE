@@ -34,6 +34,7 @@ module.exports=async({win,app,dialog})=>{
  await window.studio.terminalWrite('echo SYNAPSE_$(6*7)\\r')
  })`)
  assert.equal(output,'ok')
+ await wait('document.querySelector(".xterm-rows")?.textContent.includes("SYNAPSE_42")')
  await shot('workspace')
  await click('[aria-label="Study history"]')
  await wait('!!document.querySelector(".studioStudy")')

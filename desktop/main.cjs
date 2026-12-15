@@ -79,7 +79,7 @@ app.whenReady().then(async()=>{
  db=require('./store.cjs')(path.join(app.getPath('userData'),'studio.db'))
  terminal=require('./shell.cjs')(data=>send('Terminal',data))
  bind()
- win=new BrowserWindow({width:1480,height:940,minWidth:1000,minHeight:640,show:!smoke,backgroundColor:'#101110',autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}})
+ win=new BrowserWindow({width:1480,height:940,minWidth:1000,minHeight:640,show:!smoke,backgroundColor:'#101110',autoHideMenuBar:true,webPreferences:{backgroundThrottling:!smoke,preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false}})
  win.removeMenu()
  win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
  win.webContents.on('will-navigate',e=>e.preventDefault())
