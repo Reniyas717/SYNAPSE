@@ -20,6 +20,8 @@ Studio checks installed clients for existing sign-ins. For a new account, click 
 
 On Windows, Studio combines the default Codex login with connected Multi-Codex profiles. When a model appears in multiple profiles, use the account menu on its row before selecting the model. The thread remembers that profile. Switch default changes the standard Codex login only.
 
+The Usage section shows remaining quota shared by each account across apps. Studio asks the installed Codex and Antigravity clients for limits and shows reset times in local time. Opening the picker reuses existing sign-ins. Refresh updates models and usage. An unavailable quota does not prevent model selection.
+
 Codex and Antigravity can list models for your account. Claude offers Sonnet, Opus and Haiku aliases. Suggested models and presets are unverified. Refresh after changing plans or accounts.
 
 ### Native CLI sessions
