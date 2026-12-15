@@ -237,6 +237,10 @@ app
         nodeIntegration: false,
       },
     });
+    if (app.isPackaged) {
+      win.on("page-title-updated", (event) => event.preventDefault());
+      win.setTitle("Synapse Studio " + app.getVersion());
+    }
     win.removeMenu();
     win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
     win.webContents.on("will-navigate", (e) => e.preventDefault());
