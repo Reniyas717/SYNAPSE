@@ -40,21 +40,20 @@ function argsFor(name,model,cwd){
  if(name==='codex')return ['exec','--skip-git-repo-check','--ignore-user-config','--ephemeral','--sandbox','read-only','-c','features.shell_tool=false',...m,'-']
  if(name==='claude')return ['-p','--no-session-persistence','--strict-mcp-config','--tools','','--output-format','text',...m]
  if(name!=='gemini')throw Error('Invalid account')
- const policy=path.join(cwd,'deny.toml')
- fs.writeFileSync(policy,'[[rule]]\ntoolName = "*"\ndecision = "deny"\npriority = 999\n')
- return ['--admin-policy',policy,'--extensions','none','--output-format','json',...m,'-p','Reply to the JSON task supplied on stdin. Return only its JSON answer.']
+ return [...m,'--disable-slash-commands','--input-format','stream-json','--output-format','stream-json','--print=']
 }
 async function accountTurn({provider,model,signal},messages){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'synapse-turn-'))
  try{
  const input='Act only as a text model. Do not use external tools. Emit one JSON object without markdown. The system message describes the protocol. Tool requests must be JSON for the host to process.\n'+JSON.stringify(messages)
- const {code,out,err}=await invoke(provider,argsFor(provider,model,dir),{input,cwd:dir,signal,timeout:180000})
+ const payload=provider==='gemini'?JSON.stringify({event:'user',message:{content:[{type:'text',text:input}]}})+'\n':input
+ const {code,out,err}=await invoke(provider==='gemini'?'agy':provider,argsFor(provider,model,dir),{input:payload,cwd:dir,signal,timeout:180000})
  if(code!==0){
  const detail=/quota|rate.limit|usage.limit|capacity/i.test(out+err)?'Check your usage limit or try another model.':/sign.in|login|authenticate|credential/i.test(out+err)?'Sign in again from Models.':'Check your sign-in and model access.'
  throw Error(provider+' could not complete this turn. '+detail)
  }
  try{
- const raw=provider==='gemini'?JSON.parse(out).response:out
+ const raw=provider==='gemini'?out.trim().split('\n').map(line=>JSON.parse(line)).find(e=>e.event==='result')?.result.response:out
  const result=JSON.parse(raw.trim().replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,''))
  if(result&&typeof result==='object'&&!Array.isArray(result))return result
  }catch{}
