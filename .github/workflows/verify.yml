@@ -13,4 +13,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npm run build
+      - run: npm run build      - name: Exercise the built lab in Chrome
+        run: |
+          python -m pip install playwright
+          npm start -- -p 3199 &
+          curl --retry 12 --retry-connrefused --retry-delay 1 -fsS http://localhost:3199 > /dev/null
+          CHROME=$(which google-chrome) python tests/browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab-screens
+          path: docs/*.png
